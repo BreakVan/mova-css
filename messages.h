@@ -1,0 +1,174 @@
+#pragma once
+
+// Парадак моў той жа, што і ў спісе выбару мовы.
+enum Message {
+    MSG_BROWSE,
+    MSG_ERROR,
+    MSG_PACKAGE,
+    MSG_CONFLICTS,
+    MSG_RESOURCES,
+    MSG_MATCHED,
+    MSG_LANGUAGE,
+    MSG_FOLDER,
+    MSG_MISSING,
+    MSG_SELECT,
+    MSG_NO_PATH,
+    MSG_CONFLICT,
+    MSG_INSTALLED,
+    MSG_INCOMPLETE,
+    MSG_NOT_INSTALLED,
+    MSG_PROTECTED,
+    MSG_OTHER_PACK,
+    MSG_ENGLISH,
+    MSG_VERIFY,
+    MSG_CLOSE_GAME,
+    MSG_INSTALL,
+    MSG_REMOVE,
+    MSG_WINDOW_ERROR,
+    MSG_CONFIRM_REMOVE,
+    MSG_CONFIRM_INSTALL,
+    MSG_REMOVED,
+    MSG_SUCCESS,
+};
+
+static const wchar_t *const messages[][3] = {
+    [MSG_BROWSE] = {
+        L"Выберите библиотеку Steam с папкой steamapps",
+        L"Выберыце бібліятэку Steam з папкай steamapps",
+        L"Choose the Steam library containing steamapps",
+    },
+    [MSG_ERROR] = {
+        L"Операция не завершена. Закройте игру, проверьте доступ к файлам и откройте отчёт.",
+        L"Аперацыя не завершана. Закрыйце гульню, праверце доступ да файлаў і адкрыйце справаздачу.",
+        L"Operation incomplete. Close the game, check file access and open the report.",
+    },
+    [MSG_PACKAGE] = {
+        L"Пакет",
+        L"Пакет",
+        L"Pack",
+    },
+    [MSG_CONFLICTS] = {
+        L"Другие файлы в custom (возможен конфликт)",
+        L"Іншыя файлы ў custom (магчымы канфлікт)",
+        L"Other files in custom (possible conflict)",
+    },
+    [MSG_RESOURCES] = {
+        L"Обычные каталоги ресурсов",
+        L"Звычайныя каталогі рэсурсаў",
+        L"Standard resource folders",
+    },
+    [MSG_MATCHED] = {
+        L"Найдено ключей: ",
+        L"Знойдзена ключоў: ",
+        L"Matched keys: ",
+    },
+    [MSG_LANGUAGE] = {
+        L"Язык программы",
+        L"Мова праграмы",
+        L"App language",
+    },
+    [MSG_FOLDER] = {
+        L"Папка игры",
+        L"Папка гульні",
+        L"Game folder",
+    },
+    [MSG_MISSING] = {
+        L"Игра не найдена. Выберите библиотеку Steam.",
+        L"Гульня не знойдзена. Выберыце бібліятэку Steam.",
+        L"Game not found. Select your Steam library.",
+    },
+    [MSG_SELECT] = {
+        L"Выбрать…",
+        L"Выбраць…",
+        L"Browse…",
+    },
+    [MSG_NO_PATH] = {
+        L"Нет пути к игре",
+        L"Няма шляху да гульні",
+        L"Game not located",
+    },
+    [MSG_CONFLICT] = {
+        L"Конфликт файлов",
+        L"Канфлікт файлаў",
+        L"Conflicting files",
+    },
+    [MSG_INSTALLED] = {
+        L"Перевод установлен",
+        L"Пераклад усталяваны",
+        L"Translation installed",
+    },
+    [MSG_INCOMPLETE] = {
+        L"Неполная установка",
+        L"Няпоўная ўсталёўка",
+        L"Incomplete installation",
+    },
+    [MSG_NOT_INSTALLED] = {
+        L"Перевод не установлен",
+        L"Пераклад не ўсталяваны",
+        L"Translation not installed",
+    },
+    [MSG_PROTECTED] = {
+        L"Проверьте файлы. Изменённые данные защищены.",
+        L"Праверце файлы. Змененыя даныя абаронены.",
+        L"Check files. Modified data is protected.",
+    },
+    [MSG_OTHER_PACK] = {
+        L"Другие переводы в custom могут мешать установке.",
+        L"Іншыя пераклады ў custom могуць замінаць усталяванню.",
+        L"Other translations in custom may interfere.",
+    },
+    [MSG_ENGLISH] = {
+        L"Язык игры в Steam должен быть English.",
+        L"Мова гульні ў Steam павінна быць English.",
+        L"Set the game language to English in Steam.",
+    },
+    [MSG_VERIFY] = {
+        L"Проверить файлы",
+        L"Праверыць файлы",
+        L"Check files",
+    },
+    [MSG_CLOSE_GAME] = {
+        L"Закройте игру перед установкой или удалением.",
+        L"Перад усталяваннем ці выдаленнем закрыйце гульню.",
+        L"Close the game before installing or removing the translation.",
+    },
+    [MSG_INSTALL] = {
+        L"Установить перевод",
+        L"Усталяваць пераклад",
+        L"Install translation",
+    },
+    [MSG_REMOVE] = {
+        L"Удалить перевод",
+        L"Выдаліць пераклад",
+        L"Remove translation",
+    },
+    [MSG_WINDOW_ERROR] = {
+        L"Ошибка окна",
+        L"Памылка акна",
+        L"Window error",
+    },
+    [MSG_CONFIRM_REMOVE] = {
+        L"Удалить только перевод?\n\n",
+        L"Выдаліць толькі пераклад?\n\n",
+        L"Remove only the translation?\n\n",
+    },
+    [MSG_CONFIRM_INSTALL] = {
+        L"Установить белорусский перевод?\n\n",
+        L"Усталяваць беларускі пераклад?\n\n",
+        L"Install the Belarusian translation?\n\n",
+    },
+    [MSG_REMOVED] = {
+        L"Пакет удалён.",
+        L"Пакет выдалены.",
+        L"Pack removed.",
+    },
+    [MSG_SUCCESS] = {
+        L"Файлы проверены. Перезапустите CS:S с языком English.",
+        L"Файлы правераны. Перазапусціце CS:S з мовай English.",
+        L"Files verified. Restart CS:S with English selected.",
+    },
+};
+
+static const wchar_t *tr(enum Message id) {
+    return messages[id][language];
+}
