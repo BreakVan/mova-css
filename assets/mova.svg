@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="244" viewBox="0 0 1120 244">
+<title>Mova Source — Беларускі пераклад Counter-Strike: Source</title>
+<defs>
+<pattern id="orn" width="96" height="96" patternUnits="userSpaceOnUse"><path fill="none" stroke="#ff9382" stroke-width="8" d="M48 6 90 48 48 90 6 48Z M48 32 64 48 48 64 32 48Z M0 18 18 0M78 0 96 18M0 78 18 96M78 96 96 78"/></pattern>
+<linearGradient id="fade"><stop stop-color="#101521"/><stop offset="1" stop-color="#101521" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="1120" height="244" fill="#101521"/>
+<path fill="url(#orn)" d="M675 0H1120V244H675Z"/><path fill="url(#fade)" d="M675 0H1070V244H675Z"/>
+<g transform="translate(53 68)"><rect width="108" height="108" rx="14" fill="#ff9382"/><path stroke="#101521" stroke-width="11" fill="none" d="M54 15 93 54 54 93 15 54Z M48 54H60 M14 19H25 M83 19H94 M14 89H25 M83 89H94"/></g>
+<g font-family="Segoe UI,DejaVu Sans,sans-serif"><text x="193" y="115" font-weight="700" font-size="63" fill="#fff9f6">Mova Source</text><text x="196" y="164" fill="#c6cedc" font-size="25">Counter-Strike: Source па-беларуску</text></g></svg>
