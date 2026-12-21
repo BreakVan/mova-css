@@ -131,7 +131,11 @@ extern int SetWindowTextW(H,const W*),EnableWindow(H,int),EndDialog(H,I),SetWind
 extern H CreateFontW(int,int,int,int,int,D,D,D,D,D,D,D,D,const W*);
 extern H FindFirstFileW(const W*,H);extern int FindNextFileW(H,H),FindClose(H);
 extern int lstrcmpiW(const W*,const W*);
-static H controls[32],instance,normal,bold,big;
+extern H LoadImageW(H,const W*,D,int,int,D);
+extern int DrawIconEx(H,int,int,H,int,int,D,H,D);
+static H instance,logo;
+static H appIcon(int size){return LoadImageW(instance,(const W*)1,1,size,size,0);}
+static H controls[32],normal,bold,big;
 static W servers[N],base[N],resource[N],custom[N],temp[N],candidate[N],backupGame[N],report[4096];
 static int lang=1,found,ready,blocked,owned,conflicts;
 #define T(r,b,e) (lang==1?L##b:lang==2?L##e:L##r)
@@ -246,6 +250,9 @@ static I proc(H h,D m,I wp,I lp){
  return (I)bg;}
  if(m==272){
  win=h;palette();normal=font(16,400);big=font(32,700);bold=font(19,600);
+ logo=appIcon(56);
+ SendMessageW(h,128,0,(I)appIcon(GetSystemMetrics(49)));
+ SendMessageW(h,128,1,(I)appIcon(GetSystemMetrics(11)));
  SetWindowPos(h,0,(GetSystemMetrics(0)-750)/2,(GetSystemMetrics(1)-464)/2,750,464,4);
  make(18,L"STATIC",13,32,28,56,56,normal);
  text(1,106,21,380,42,big);

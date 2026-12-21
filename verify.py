@@ -22,3 +22,13 @@ for name in ("gameui", "cstrike", "serverbrowser"):
     if name != "serverbrowser":
         assert {"gameui_gamemenu_findservers","gameui_crosshairltblue","gameui_downloading"} <= keys
     print(name, len(keys), "unique keys, verified in executable")
+
+# Compare all embedded Windows icons with the corresponding ICO frames.
+from struct import unpack_from
+ico = Path("assets/MovaSource.ico").read_bytes()
+count = unpack_from("<H", ico, 4)[0]
+assert count == 9
+for index in range(count):
+    length, offset = unpack_from("<II", ico, 14 + index * 16)
+    assert length and exe.count(ico[offset:offset+length]) == 1
+print(count, "icon frames verified in EXE")

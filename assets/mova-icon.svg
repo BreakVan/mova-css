@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>Mova Source</title>
+<rect x="8" y="8" width="496" height="496" rx="108" fill="#ff9382" stroke="#101521" stroke-width="16"/>
+<path fill="#101521" d="M224 48h64v48h48v48h48v48h48v32h32v64h-32v32h-48v48h-48v48h-48v48h-64v-48h-48v-48h-48v-48H80v-32H48v-64h32v-32h48v-48h48V96h48Z"/>
+<path fill="#ff9382" d="M224 160h64v32h32v32h32v64h-32v32h-32v32h-64v-32h-32v-32h-32v-64h32v-32h32Z"/>
+<path fill="#101521" d="M224 224h64v64h-64ZM80 80h56v56H80ZM376 80h56v56h-56ZM80 376h56v56H80ZM376 376h56v56h-56Z"/>
+</svg>
