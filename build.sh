@@ -17,3 +17,15 @@ for dll in kernel32 user32 gdi32 advapi32 shell32 ole32; do
  ld -mi386pep --dll "$dll.def" --out-implib "$dll.a" -o dummy.dll 2> "$dll.log" || test -s "$dll.a"
 done
 ld --no-insert-timestamp -mi386pep -e start --subsystem windows:6.0 --nxcompat --dynamicbase -s -o MovaSource.exe setup.o payload.o icon.o kernel32.a user32.a gdi32.a advapi32.a shell32.a ole32.a
+
+# Always package the portable files under one directory.
+python3 - <<'PY'
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+
+archive = Path("dist/MovaSource.zip")
+archive.parent.mkdir(exist_ok=True)
+with ZipFile(archive, "w", compression=ZIP_DEFLATED) as out:
+    for name in ("MovaSource.exe", "README.md", "assets/mova.svg"):
+        out.write(name, "MovaSource/" + name)
+PY
