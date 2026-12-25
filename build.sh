@@ -58,14 +58,4 @@ ld --no-insert-timestamp -mi386pep -e start --subsystem windows:6.0 --nxcompat \
     --dynamicbase -s -o MovaSource.exe setup.o icon.o kernel32.a user32.a \
     gdi32.a advapi32.a shell32.a ole32.a
 
-# Always package the portable files under one directory.
-python3 - <<'PY'
-from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
-
-archive = Path("dist/MovaSource.zip")
-archive.parent.mkdir(exist_ok=True)
-with ZipFile(archive, "w", compression=ZIP_DEFLATED) as out:
-    for name in ("MovaSource.exe", "README.md", "assets/mova.svg"):
-        out.write(name, "MovaSource/" + name)
-PY
+# Local developer build only. The public ZIP is created by pack_text.py.

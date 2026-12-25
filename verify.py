@@ -35,13 +35,10 @@ for index in range(count):
     assert length and exe.count(ico[offset:offset+length]) == 1
 print(count, "icon frames verified in EXE")
 
-from zipfile import ZipFile
+from pack_text import main as verify_public_archive
 maps = list(Path("maps").glob("*.txt"))
 assert len(maps)==18
 for path in maps + [Path("resource/titles.txt")]:
     assert path.read_bytes() in exe, path
-with ZipFile("dist/MovaSource.zip") as archive:
-    assert archive.testzip() is None
-    for path in ["MovaSource.exe","README.md","assets/mova.svg"]:
-        assert archive.read("MovaSource/"+path)==Path(path).read_bytes()
-print("18 maps, menus and archive verified")
+print("18 maps and menus verified in developer build")
+verify_public_archive(check=True)

@@ -177,7 +177,13 @@ static void reportLine(const wchar_t *t) {
 #include "install.h"
 #include "ui.h"
 
+#ifdef _MSC_VER
+// Use the standard MSVC runtime startup, including security cookie initialization.
+int __stdcall wWinMain(void *module, void *previous, wchar_t *command, int show) {
+    (void)module; (void)previous; (void)command; (void)show;
+#else
 void start(void) {
+#endif
     HANDLE mutex = CreateMutexW(0, 0, L"Local\\CSS_BY_Setup_240");
     if (!mutex || GetLastError() == 183)
         stop(tr(MSG_RUNNING));
@@ -187,4 +193,7 @@ void start(void) {
     if (DialogBoxIndirectParamW(instance, dlg, 0, dialogProc, 0) == -1)
         stop(tr(MSG_WINDOW_ERROR));
     ExitProcess(0);
+#ifdef _MSC_VER
+    return 0;
+#endif
 }
