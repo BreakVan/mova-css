@@ -6,7 +6,7 @@ static int language = LANG_BE;
 enum Message {
     MSG_CANCEL, MSG_CLOSE, MSG_YES, MSG_BROWSER, MSG_ARCHIVES, MSG_TEXT, MSG_RUNNING,
     MSG_BROWSE,
-    MSG_ERROR, MSG_RECOVERY,
+    MSG_ERROR, MSG_RECOVERY, MSG_DICT_ERROR, MSG_PATH_ERROR,
     MSG_PACKAGE,
     MSG_CONFLICTS,
     MSG_RESOURCES,
@@ -47,6 +47,16 @@ static const wchar_t *const messages[][3] = {
         L"Выберите библиотеку Steam с папкой steamapps",
         L"Выберыце бібліятэку Steam з папкай steamapps",
         L"Choose the Steam library containing steamapps",
+    },
+    [MSG_DICT_ERROR] = {
+        L"Словарь не читается. Проверьте файлы игры в Steam.",
+        L"Не ўдалося прачытаць слоўнік. Праверце файлы гульні ў Steam.",
+        L"Cannot read a dictionary. Verify game files in Steam.",
+    },
+    [MSG_PATH_ERROR] = {
+        L"Проверьте папку игры и вложенные каталоги.",
+        L"Праверце папку гульні і ўкладзеныя каталогі.",
+        L"Check the game folder and its subdirectories.",
     },
     [MSG_RECOVERY] = {
         L"Восстановление не завершено. Сохраните файлы .cssby-* и проверьте пути в отчёте.",

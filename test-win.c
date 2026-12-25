@@ -2,6 +2,41 @@
 #include "setup.c"
 #include <stdio.h>
 #include <assert.h>
+extern int DestroyWindow(HANDLE), IsWindowEnabled(HANDLE);
+extern long GetWindowLongW(HANDLE,int);
+
+static void checkUI(void) {
+    instance=GetModuleHandleW(0);
+    HANDLE h=CreateWindowExW(0,L"STATIC",L"",0x80000000,0,0,750,344,0,0,instance,0);
+    assert(h && initWindow(h,0));
+    assert(IsWindowEnabled(controls[UI_INSTALL]));
+    assert(!IsWindowEnabled(controls[UI_REMOVE]));
+    assert(!(GetWindowLongW(controls[UI_DEVELOPER],-16)&0x10000000));
+    for (int i=0;i<3;i++) {
+        showPage(UI_MAIN);
+        SendMessageW(controls[UI_LANGUAGE],334,i,0);
+        dialogProc(h,WM_COMMAND,65536+CONTROL_BASE+UI_LANGUAGE,0);
+        assert(language==i);
+        dialogProc(h,WM_COMMAND,CONTROL_BASE+UI_ABOUT,0);
+        assert(page==UI_ABOUT && (GetWindowLongW(controls[UI_DEVELOPER],-16)&0x10000000));
+        wchar_t label[128];
+        assert(GetWindowTextW(controls[UI_DEVELOPER],label,128)>0);
+        assert(textEqual(label,tr(MSG_DEVELOPER)));
+    }
+    language=LANG_BE;
+    showPage(UI_MAIN);
+    // A read lock must disable installation instead of silently skipping a dictionary.
+    HANDLE held=CreateFileW(targetPaths[CHAT],0x80000000,0,0,3,128,0);
+    assert(held!=(HANDLE)-1);
+    refreshWindow();
+    assert(missingDictionary && !IsWindowEnabled(controls[UI_INSTALL]));
+    assert(!applyChanges(0) && !exists(targetPaths[0]));
+    CloseHandle(held);
+    refreshWindow();
+    assert(!missingDictionary && IsWindowEnabled(controls[UI_INSTALL]));
+    assert(DestroyWindow(h));
+    puts("PASS native controls, developer link, 3 languages and locked dictionary");
+}
 int main(int argc, char **argv) {
     assert(language==LANG_BE);
     joinPath(game,L"qa",L"");
@@ -23,6 +58,7 @@ int main(int argc, char **argv) {
         puts("PASS restore");return 0;
     }
     assert(!managedFiles && !hasConflict);
+    checkUI();
     // A locked shared file must roll back earlier writes.
     HANDLE locked=CreateFileW(targetPaths[VGUI],0x80000000,1,0,3,128,0);
     assert(locked!=(HANDLE)-1);

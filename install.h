@@ -121,12 +121,44 @@ static void inspectResourceFolder(const wchar_t *sub) {
     }
 }
 
+// Refuse a missing game root or redirected output folders before writing.
+static int checkFolders(void) {
+    static const wchar_t *const dirs[] = {
+        L"\\cstrike", L"\\platform", L"\\platform\\servers", L"\\platform\\resource",
+        L"\\hl2", L"\\hl2\\resource", L"\\cstrike\\cfg", L"\\cstrike\\custom",
+        L"\\cstrike\\custom\\" TARGET,
+        L"\\cstrike\\custom\\" TARGET L"\\resource",
+        L"\\cstrike\\custom\\" TARGET L"\\servers",
+        L"\\cstrike\\custom\\" TARGET L"\\maps",
+        L"\\cstrike\\custom\\" TARGET L"\\scripts",
+        L"\\cstrike\\custom\\" TARGET L"\\materials",
+        L"\\cstrike\\custom\\" TARGET L"\\materials\\console"
+    };
+    if (!isDirectory(game)) { reportLine(game); return 0; }
+    for (unsigned j=0;j<sizeof dirs/sizeof dirs[0];j++) {
+        if (!joinPath(path,game,dirs[j]) || ((j<6 || exists(path)) && !isDirectory(path))) {
+            reportLine(path);
+            return 0;
+        }
+    }
+    joinPath(path,game,L"\\cstrike\\gameinfo.txt");
+    if (!isFile(path)) { reportLine(path); return 0; }
+    return 1;
+}
+
+static int missingDictionary;
+
 static void inspectInstallation(void) {
     verifiedFiles = hasConflict = managedFiles = otherTranslations = 0;
     report[0] = 0;
     if (!gameFound)
         return;
-    requiredFiles=0;
+    requiredFiles=missingDictionary=0;
+    if (!checkFolders()) {
+        hasConflict=1;
+        reportLine(tr(MSG_PATH_ERROR));
+        return;
+    }
     prepareTranslations();
     joinPath(custom, game, L"\\cstrike\\custom");
     joinPath(base, custom, L"\\" TARGET);
@@ -157,9 +189,19 @@ static void inspectInstallation(void) {
             payload[i]=0; payloadSize[i]=0;
             continue;
         }
+        if (sharedFile(i) && exists(targetPaths[i]) && !isFile(targetPaths[i])) {
+            hasConflict=1;
+            reportLine(targetPaths[i]);
+            continue;
+        }
         if(i>=3)prepareExtra(i);
         if(!payload[i]) {
             if(ownership!=UNMANAGED)hasConflict=1;
+            if (i==VGUI || i==PLATFORM || i==CHAT) {
+                missingDictionary=1;
+                reportLine(tr(MSG_DICT_ERROR));
+                reportLine(targetPaths[i]);
+            }
             continue;
         }
         requiredFiles++;
@@ -216,7 +258,7 @@ static int applyChanges(int undo) {
     }
     joinPath(folder,base,L"\\maps");
     joinPath(candidate,base,L"\\scripts");
-    if (managedFiles || !ensureDirectory(custom) || !ensureDirectory(base)
+    if (missingDictionary || managedFiles || !ensureDirectory(custom) || !ensureDirectory(base)
         || !ensureDirectory(resource) || !ensureDirectory(servers) || !ensureDirectory(folder) || !ensureDirectory(candidate)) return 0;
     if (!joinPath(folder,base,L"\\materials") || !ensureDirectory(folder)
         || !joinPath(folder,base,L"\\materials\\console") || !ensureDirectory(folder)) return 0;
@@ -226,7 +268,7 @@ static int applyChanges(int undo) {
             goto failed;
     }
     inspectInstallation();
-    if (!hasConflict && verifiedFiles==requiredFiles) return 1;
+    if (!hasConflict && !missingDictionary && verifiedFiles==requiredFiles) return 1;
 failed:
     if (!restoreSet(owned)) recoveryNeeded=1;
     return 0;

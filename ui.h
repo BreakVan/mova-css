@@ -19,7 +19,8 @@ static const wchar_t *translationStatus(void) {
         return tr(MSG_NO_PATH);
     if (hasConflict)
         return tr(MSG_CONFLICT);
-    if (verifiedFiles == requiredFiles)
+    if (missingDictionary) return tr(MSG_INCOMPLETE);
+    if (requiredFiles && verifiedFiles == requiredFiles)
         return tr(MSG_INSTALLED);
     if (managedFiles)
         return tr(MSG_INCOMPLETE);
@@ -29,6 +30,7 @@ static const wchar_t *translationStatus(void) {
 static const wchar_t *installationHint(void) {
     if (hasConflict)
         return tr(MSG_PROTECTED);
+    if (missingDictionary) return tr(MSG_DICT_ERROR);
     if (otherTranslations)
         return tr(MSG_OTHER_PACK);
     return tr(MSG_ENGLISH);
@@ -90,7 +92,7 @@ static void refreshWindow(void) {
     setLabel(UI_INSTALL, tr(MSG_INSTALL));
     setLabel(UI_REMOVE, tr(MSG_REMOVE));
 
-    EnableWindow(controls[UI_INSTALL], gameFound && !managedFiles && !hasConflict);
+    EnableWindow(controls[UI_INSTALL], gameFound && !managedFiles && !hasConflict && !missingDictionary);
     InvalidateRect(win, 0, 1);
     EnableWindow(controls[UI_REMOVE], managedFiles && !hasConflict);
     EnableWindow(controls[UI_VERIFY], gameFound);
@@ -141,7 +143,7 @@ static void chooseLibrary(void) {
     }
 }
 
-static INT_PTR initWindow(HANDLE h) {
+static INT_PTR initWindow(HANDLE h,int detect) {
     win = h;
     createPalette();
     normal=createFont(15,400);
@@ -192,7 +194,7 @@ static INT_PTR initWindow(HANDLE h) {
     createLabel(UI_HELP,28,267,685,21,normal);
     createControl(UI_LINK,L"EDIT",0x10880|0x800000,28,293,695,25,normal);
     setLabel(UI_LINK,L"https://github.com/BreakVan/mova-css");
-    gameFound = findGame();
+    if (detect) gameFound = findGame();
     refreshWindow();
     return 1;
 }
@@ -214,7 +216,7 @@ static INT_PTR dialogProc(HANDLE h, DWORD m, INT_PTR wp, INT_PTR lp) {
         return (INT_PTR)(dark?field:bg);
     }
     if (m == WM_INITDIALOG)
-        return initWindow(h);
+        return initWindow(h,1);
     if (m == WM_CLOSE || (m == WM_COMMAND && (wp & 65535) == 2)) {
         EndDialog(h, 0);
         return 1;

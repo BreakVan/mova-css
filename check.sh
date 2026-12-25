@@ -14,6 +14,10 @@ python3 - <<'PY'
 import struct
 from pathlib import Path
 p=Path('D:/Library/steamapps/common/Counter-Strike Source/hl2')
+for sub in ['platform/resource/vgui', 'platform/resource/platform', 'hl2/resource/chat']:
+ target=p.parent/(sub+'_english.txt')
+ target.parent.mkdir(exist_ok=True)
+ target.write_bytes('"lang" { "Tokens" { "test" "example" } }'.encode("utf-16"))
 for i,name in enumerate(['test','second']):
  t=('''"lang" { "Language" "English" "Tokens" { "my_connect" "Connect" "server_list" "Servers" "other" "Unchanged string" "tags_label" "Tags" } }''' if not i else '''"lang" { "Tokens" { "abc" "Footsteps" } }''').encode("utf-16")
  tree=b'txt\0servers\0'+(b'serverbrowser_english' if not i else b'valve_english')+b'\0'+struct.pack('<IHHIIH',0,6,32767 if not i else 1,0,len(t)-6,65535)+t[:6]+b'\0\0\0'
