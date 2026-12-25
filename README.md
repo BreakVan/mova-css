@@ -2,15 +2,23 @@
 
 # Counter-Strike: Source па-беларуску
 
-**[Спампаваць пераклад без EXE](https://github.com/BreakVan/mova-css/raw/refs/heads/main/dist/MovaSource-manual.zip)** · [SHA‑256](dist/MovaSource-manual.zip.sha256)
+Mova Source — неафіцыйны беларускі пераклад Counter-Strike: Source для Steam. Ён ахоплівае меню, налады, браўзер сервераў, чат і апісанні 18 мап.
 
-[MovaSource.exe для Windows x64 — архіўная зборка](https://github.com/BreakVan/mova-css/blob/main/dist/MovaSource.zip) · [SHA‑256](dist/MovaSource.zip.sha256)
+## Праграма для Windows x64
 
-Праверка бяспекі архіўнай зборкі яшчэ не завершана. Для ўсталявання рэкамендуем ручную версію.
+[MovaSource.exe у пакеце MovaSource.zip](https://github.com/BreakVan/mova-css/blob/main/dist/MovaSource.zip) · [SHA‑256](dist/MovaSource.zip.sha256)
 
-Mova Source — неафіцыйны беларускі пераклад для Steam. Ён ахоплівае меню, налады, браўзер сервераў, чат і апісанні 18 мап.
+Праграма знаходзіць гульню ў бібліятэцы Steam, правярае стан перакладу і захоўвае копіі арыгінальных файлаў. Калі ў вас некалькі бібліятэк, патрэбную папку можна выбраць у раздзеле «Налады».
+
+Мова інтэрфейсу праграмы па змаўчанні — беларуская. Можна таксама выбраць рускую або англійскую. Гэта не змяняе мову перакладу гульні.
+
+Распрацоўшчык — [BreakVan](https://github.com/BreakVan).
+
+Праверка бяспекі праграмы яшчэ не завершана. Пакуль рэкамендуем усталяваць пераклад уручную.
 
 ## Ручная версія без праграмы
+
+**[Спампаваць пераклад без EXE](https://github.com/BreakVan/mova-css/raw/refs/heads/main/dist/MovaSource-manual.zip)** · [SHA‑256](dist/MovaSource-manual.zip.sha256)
 
 Наступныя крокі датычацца архіва `MovaSource-manual.zip`.
 
