@@ -23,17 +23,47 @@ int main(int argc, char **argv) {
         puts("PASS restore");return 0;
     }
     assert(!managedFiles && !hasConflict);
+    // A locked shared file must roll back earlier writes.
+    HANDLE locked=CreateFileW(targetPaths[VGUI],0x80000000,1,0,3,128,0);
+    assert(locked!=(HANDLE)-1);
+    assert(!applyChanges(0) && !recoveryNeeded);
+    CloseHandle(locked);
+    inspectInstallation();
+    assert(!managedFiles && !hasConflict && !exists(targetPaths[0]));
     assert(applyChanges(0));
-    assert(requiredFiles==32 && verifiedFiles==32);
+    for (int i=HL_MENU;i<=OPTIONS;i++)
+        if (i!=CHAT) assert(!payload[i] && !fileOwnership(i));
+    // Fail after restoring earlier originals, then retry with a clean state.
+    locked=CreateFileW(backupPaths[CHAT],0x80000000,1,0,3,128,0);
+    assert(locked!=(HANDLE)-1);
+    assert(!applyChanges(1) && !recoveryNeeded);
+    CloseHandle(locked);
+    inspectInstallation();
+    assert(!hasConflict && verifiedFiles==requiredFiles);
+    if(argc==2 && asciiEqual(argv[1],"legacy")) {
+        // Simulate a legacy installation and a user preference change.
+        prepareExtra(OPTIONS);
+        assert(payload[OPTIONS]);
+        int legacy=0;
+        assert(installFile(OPTIONS,&legacy) && legacy);
+        assert(DeleteFileW(targetPaths[OPTIONS]));
+        const char changed[]="\"#Mova_ClanTag\" \"player edited\"";
+        assert(writeFile(targetPaths[OPTIONS],(const BYTE*)changed,sizeof changed-1));
+        int selected[FILE_COUNT]={0}; selected[OPTIONS]=1;
+        assert(restoreSet(selected));
+        assert(readFile(targetPaths[OPTIONS],fileBuffer)!=READ_ERROR);
+        assert(asciiEqual(fileBuffer,"\"Clan Tag\" \"player edited\""));
+        inspectInstallation();
+    }
+    assert(requiredFiles==27 && verifiedFiles==27);
     assert(!applyChanges(0));
     assert(hasKey(out[2],L"Серверы"));
     assert(hasKey(merged[0],L"Капіяваць"));
     assert(hasKey(merged[4],L"Фільтры"));
-    assert(hasKey(merged[2],L"Вы дадалі %name% у спіс сяброў. Карыстальнік з’явіцца ў сетцы пасля пацвярджэння запыту."));
-    assert(hasKey(merged[2],L"Інверсія мышы"));
     cachedGamePath[0]=0;
     inspectInstallation();
-    assert(!hasConflict && verifiedFiles==32);
-    puts("PASS install, restart, server browser, VGUI, chat, options and 3 languages");
+    assert(!hasConflict && verifiedFiles==27);
+    puts("PASS install, restart, server browser, VGUI, chat, rollback and 3 languages");
     return 0;
 }
+

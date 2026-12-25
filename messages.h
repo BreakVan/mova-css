@@ -6,7 +6,7 @@ static int language = LANG_BE;
 enum Message {
     MSG_CANCEL, MSG_CLOSE, MSG_YES, MSG_BROWSER, MSG_ARCHIVES, MSG_TEXT, MSG_RUNNING,
     MSG_BROWSE,
-    MSG_ERROR,
+    MSG_ERROR, MSG_RECOVERY,
     MSG_PACKAGE,
     MSG_CONFLICTS,
     MSG_RESOURCES,
@@ -47,6 +47,11 @@ static const wchar_t *const messages[][3] = {
         L"Выберите библиотеку Steam с папкой steamapps",
         L"Выберыце бібліятэку Steam з папкай steamapps",
         L"Choose the Steam library containing steamapps",
+    },
+    [MSG_RECOVERY] = {
+        L"Восстановление не завершено. Сохраните файлы .cssby-* и проверьте пути в отчёте.",
+        L"Аднаўленне не завершана. Захавайце файлы .cssby-* і праверце шляхі ў справаздачы.",
+        L"Recovery incomplete. Keep all .cssby-* files and check the paths in the report.",
     },
     [MSG_ERROR] = {
         L"Операция не завершена. Закройте игру, проверьте доступ к файлам и откройте отчёт.",

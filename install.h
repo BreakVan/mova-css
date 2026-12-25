@@ -17,68 +17,68 @@ static enum Ownership fileOwnership(int i) {
     return valid ? NEW_FILE : INVALID_MARKER;
 }
 
-// Гульня перазапісвае user.scr. Захоўваем новыя налады пры выдаленні перакладу.
-static int editedOptions(int restore) {
+static int recoveryNeeded;
+
+static int editedOptions(void) {
     DWORD n=readFile(targetPaths[OPTIONS],fileBuffer);
-    if(n==READ_ERROR || n<16)return 0;
-    DWORD length=changeLabel(n,"\"#Mova_ClanTag\"","\"Clan Tag\"");
-    if(!length)return 0;
-    if(!restore)return 1;
-    const wchar_t *target=targetPaths[OPTIONS], *staging=stagingPaths[OPTIONS];
-    if(!MoveFileW(target,staging))return 0;
-    if(!writeFile(target,(const BYTE*)options,length)) {
-        MoveFileW(staging,target);
-        return 0;
-    }
-    if(!DeleteFileW(backupPaths[OPTIONS])){
-        if(DeleteFileW(target))MoveFileW(staging,target);
-        return 0;
-    }
-    return DeleteFileW(staging);
+    return n!=READ_ERROR && n>=16 && changeLabel(n,"\"#Mova_ClanTag\"","\"Clan Tag\"");
 }
 
-static int restoreFile(int i) {
-    enum Ownership ownership = fileOwnership(i);
-    if (ownership <= UNMANAGED)
-        return 0;
-    if(i==OPTIONS && ownership==HAS_BACKUP && isFile(targetPaths[i]) && !matchesPayload(i,targetPaths[i]))
-        return editedOptions(1);
-    if (exists(targetPaths[i])) {
-        if (!matchesPayload(i, targetPaths[i]) || !MoveFileW(targetPaths[i], stagingPaths[i]))
-            return 0;
+// Keep every translated file until all originals are back in place.
+static int restoreSet(const int *selected) {
+    int staged[FILE_COUNT]={0}, restored[FILE_COUNT]={0};
+    int owner[FILE_COUNT]={0}, edited=0;
+    for (int i=0;i<FILE_COUNT;i++) {
+        if (!selected[i]) continue;
+        owner[i]=fileOwnership(i);
+        if (owner[i]<=UNMANAGED || exists(stagingPaths[i])) goto rollback;
+        if (!exists(targetPaths[i])) continue;
+        if (!matchesPayload(i,targetPaths[i])) {
+            if (i!=OPTIONS || owner[i]!=HAS_BACKUP || !isFile(targetPaths[i]) ||
+                !editedOptions()) goto rollback;
+            edited=1;
+        }
+        if (!MoveFileW(targetPaths[i],stagingPaths[i])) goto rollback;
+        staged[i]=1;
     }
-    int ok = ownership == HAS_BACKUP ? MoveFileW(backupPaths[i], targetPaths[i]) : DeleteFileW(absenceMarkers[i]);
-    if (exists(stagingPaths[i])) {
-        if (!ok)
-            MoveFileW(stagingPaths[i], targetPaths[i]);
-        else if (!DeleteFileW(stagingPaths[i]))
-            return 0;
+    for (int i=0;i<FILE_COUNT;i++) {
+        if (owner[i]!=HAS_BACKUP || (i==OPTIONS && edited)) continue;
+        if (!MoveFileW(backupPaths[i],targetPaths[i])) goto rollback;
+        restored[i]=1;
     }
-    return ok;
+    // Preserve user edits when removing an older installation.
+    if (edited) {
+        DWORD n=readFile(stagingPaths[OPTIONS],fileBuffer);
+        if (n==READ_ERROR) goto rollback;
+        DWORD size=changeLabel(n,"\"#Mova_ClanTag\"","\"Clan Tag\"");
+        if (!size || !writeFile(targetPaths[OPTIONS],(const BYTE*)options,size)) goto rollback;
+    }
+    for (int i=0;i<FILE_COUNT;i++) {
+        if (owner[i]==NEW_FILE && !DeleteFileW(absenceMarkers[i])) recoveryNeeded=1;
+        if (staged[i] && !DeleteFileW(stagingPaths[i])) recoveryNeeded=1;
+    }
+    if (edited && !DeleteFileW(backupPaths[OPTIONS])) recoveryNeeded=1;
+    return !recoveryNeeded;
+rollback:
+    for (int i=FILE_COUNT-1;i>=0;i--) {
+        if (restored[i] && !MoveFileW(targetPaths[i],backupPaths[i])) recoveryNeeded=1;
+        if (staged[i] && !MoveFileW(stagingPaths[i],targetPaths[i])) recoveryNeeded=1;
+    }
+    return 0;
 }
 
-static int installFile(int i) {
-    if (!writeFile(stagingPaths[i], payload[i], payloadSize[i]))
-        return 0;
-    if (!matchesPayload(i, stagingPaths[i])) {
-        DeleteFileW(stagingPaths[i]);
-        return 0;
+static int installFile(int i,int *owned) {
+    if (!writeFile(stagingPaths[i], payload[i], payloadSize[i])) return 0;
+    if (matchesPayload(i,stagingPaths[i])) {
+        int had=exists(targetPaths[i]);
+        if (had ? (sharedFile(i) && isFile(targetPaths[i]) && MoveFileW(targetPaths[i],backupPaths[i]))
+                : writeFile(absenceMarkers[i],(const BYTE*)"CSSBY",5)) {
+            *owned=1;
+            if (MoveFileW(stagingPaths[i],targetPaths[i])) return matchesPayload(i,targetPaths[i]);
+        }
     }
-    int had = exists(targetPaths[i]);
-    int saved = had ? MoveFileW(targetPaths[i], backupPaths[i])
-                    : writeFile(absenceMarkers[i], (const BYTE *) "CSSBY", 5);
-    if (!saved) {
-        DeleteFileW(stagingPaths[i]);
-        return 0;
-    }
-    if (!MoveFileW(stagingPaths[i], targetPaths[i])) {
-        DeleteFileW(stagingPaths[i]);
-        if (had)
-            MoveFileW(backupPaths[i], targetPaths[i]);
-        else DeleteFileW(absenceMarkers[i]);
-        return 0;
-    }
-    return matchesPayload(i, targetPaths[i]);
+    if (!DeleteFileW(stagingPaths[i])) recoveryNeeded=1;
+    return 0;
 }
 
 static void scanCustomFolders(const wchar_t *where) {
@@ -150,15 +150,21 @@ static void inspectInstallation(void) {
         joinPath(backupPaths[i], targetPaths[i], L".cssby-original");
         joinPath(stagingPaths[i], targetPaths[i], L".cssby-new");
         joinPath(absenceMarkers[i], targetPaths[i], L".cssby-absent");
-        if(i>=3)prepareExtra(i);
         enum Ownership ownership = fileOwnership(i);
+        if (exists(stagingPaths[i])) hasConflict=1;
+        // Only manage these files during removal of older installations.
+        if (ownership==UNMANAGED && (i==HL_MENU || i==VALVE || (i>=MOTD && i<=OPTIONS))) {
+            payload[i]=0; payloadSize[i]=0;
+            continue;
+        }
+        if(i>=3)prepareExtra(i);
         if(!payload[i]) {
             if(ownership!=UNMANAGED)hasConflict=1;
             continue;
         }
         requiredFiles++;
         int ok = matchesPayload(i, targetPaths[i]);
-        if(i==OPTIONS && ownership==HAS_BACKUP && !ok && isFile(targetPaths[i]))ok=editedOptions(0);
+        if(i==OPTIONS && ownership==HAS_BACKUP && !ok && isFile(targetPaths[i]))ok=editedOptions();
         if (ownership > UNMANAGED)
             managedFiles++;
         if (ownership > UNMANAGED && ok)
@@ -198,13 +204,15 @@ static int ensureDirectory(const wchar_t *p) {
 }
 
 static int applyChanges(int undo) {
+    int owned[FILE_COUNT]={0};
+    recoveryNeeded=0;
     inspectInstallation();
     if (!gameFound || hasConflict)
         return 0;
     if (undo) {
         for (int i = 0; i < FILE_COUNT; i++)
-            if (fileOwnership(i) && !restoreFile(i)) return 0;
-        return 1;
+            owned[i]=fileOwnership(i)>0;
+        return restoreSet(owned);
     }
     joinPath(folder,base,L"\\maps");
     joinPath(candidate,base,L"\\scripts");
@@ -214,13 +222,12 @@ static int applyChanges(int undo) {
         || !joinPath(folder,base,L"\\materials\\console") || !ensureDirectory(folder)) return 0;
     for (int i = 0; i < FILE_COUNT; i++) {
         if(!payload[i])continue;
-        if ((!sharedFile(i) && exists(targetPaths[i])) || !installFile(i)) {
-            /* Адкат у адваротным парадку, уключна з бягучым файлам. */
-            for (int j = i; j >= 0; j--)
-                if (fileOwnership(j) > 0) restoreFile(j);
-            return 0;
-        }
+        if ((!sharedFile(i) && exists(targetPaths[i])) || !installFile(i,&owned[i]))
+            goto failed;
     }
     inspectInstallation();
-    return verifiedFiles == requiredFiles;
+    if (!hasConflict && verifiedFiles==requiredFiles) return 1;
+failed:
+    if (!restoreSet(owned)) recoveryNeeded=1;
+    return 0;
 }

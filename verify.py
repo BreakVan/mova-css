@@ -1,9 +1,11 @@
 """Check the package before shipping a Windows build."""
 from pathlib import Path
 import re
+if not __debug__:
+    raise RuntimeError("Verification requires assertions")
 exe = Path("MovaSource.exe").read_bytes()
 assert exe.count(Path('assets/startup_loading.vtf').read_bytes()) == 1
-for label in ("https://github.com/BreakVan", "Распрацоўшчык — BreakVan (GitHub)",
+for label in ("Аднаўленне не завершана. Захавайце файлы .cssby-* і праверце шляхі ў справаздачы.", "https://github.com/BreakVan", "Распрацоўшчык — BreakVan (GitHub)",
               "Разработчик — BreakVan (GitHub)", "Developer — BreakVan (GitHub)"):
     assert (label + "\0").encode("utf-16-le") in exe, label
 assert exe.startswith(b"MZ")

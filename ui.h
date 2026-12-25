@@ -275,7 +275,7 @@ static INT_PTR dialogProc(HANDLE h, DWORD m, INT_PTR wp, INT_PTR lp) {
         if (dialog(undo ? tr(MSG_CONFIRM_REMOVE) : tr(MSG_CONFIRM_INSTALL), game,
             L"", 0x124) == 6) {
             int ok = applyChanges(undo);
-            notice(h, !ok ? FAIL : undo ? tr(MSG_REMOVED) : tr(MSG_SUCCESS),0);
+            notice(h, !ok ? (recoveryNeeded ? tr(MSG_RECOVERY) : FAIL) : undo ? tr(MSG_REMOVED) : tr(MSG_SUCCESS),0);
         }
     } else {
         return 0;
