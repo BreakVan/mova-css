@@ -15,7 +15,7 @@ static INT_PTR noticeProc(HANDLE h,DWORD m,INT_PTR wp,INT_PTR lp) {
         HANDLE yes=ask?CreateWindowExW(0,L"BUTTON",tr(MSG_YES),0x50010000,
             286,height-94,164,36,h,(HANDLE)6,0,0):0;
         static HANDLE font;
-        if(!font)font=CreateFontW(-16,0,0,0,400,0,0,0,1,0,0,5,0,L"Segoe UI");
+        if(!font)font=CreateFontW(-16,0,0,0,400,0,0,0,1,0,0,5,0,L"Tahoma");
         SendMessageW(field,48,(INT_PTR)font,1);
         SendMessageW(close,48,(INT_PTR)font,1);
         if(yes)SendMessageW(yes,48,(INT_PTR)font,1);

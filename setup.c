@@ -123,7 +123,7 @@ static HANDLE appIcon(int size) {
     return LoadImageW(instance, (const wchar_t *) 1, 1, size, size, 0);
 }
 
-static HANDLE controls[32], normal, bold, big;
+static HANDLE controls[48], normal, bold, big;
 static wchar_t servers[PATH_CAPACITY], base[PATH_CAPACITY], resource[PATH_CAPACITY];
 static wchar_t custom[PATH_CAPACITY];
 static wchar_t temp[PATH_CAPACITY], candidate[PATH_CAPACITY], backupGame[PATH_CAPACITY];
@@ -183,7 +183,7 @@ void start(void) {
         stop(tr(MSG_RUNNING));
     OleInitialize(0);
     instance = GetModuleHandleW(0);
-    static DWORD dlg[8] = {0x80c80880, 0, 0, 0, 0, 0, 0, 0};
+    static DWORD dlg[8] = {0x80000800, 0x80000, 0, 0, 0, 0, 0, 0};
     if (DialogBoxIndirectParamW(instance, dlg, 0, dialogProc, 0) == -1)
         stop(tr(MSG_WINDOW_ERROR));
     ExitProcess(0);

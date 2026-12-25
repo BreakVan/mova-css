@@ -22,12 +22,12 @@ for dll in kernel32 user32 gdi32 advapi32 shell32 ole32; do
         names="
             LoadImageW DrawIconEx MessageBoxW CreateWindowExW DialogBoxIndirectParamW
             SendMessageW SetWindowTextW EnableWindow EndDialog SetWindowPos GetSystemMetrics
-            FillRect DrawTextW GetWindowTextW DrawFocusRect InvalidateRect
+            FillRect DrawTextW GetWindowTextW DrawFocusRect InvalidateRect ShowWindow ReleaseCapture SetWindowRgn SetLayeredWindowAttributes
         "
         ;;
     gdi32)
         names="
-            CreateFontW CreateSolidBrush SelectObject SetTextColor SetBkColor
+            CreateRoundRectRgn CreateFontW CreateSolidBrush SelectObject SetTextColor SetBkColor
         "
         ;;
     advapi32)
