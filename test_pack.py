@@ -13,7 +13,7 @@ class TranslationPackage(unittest.TestCase):
         pack.main(check=True)
         with ZipFile(pack.ZIP) as archive:
             names = archive.namelist()
-            self.assertEqual(len(names), 27)
+            self.assertEqual(len(names), 28)
             self.assertEqual(sum("/maps/" in name for name in names), 18)
             browser = archive.read("platform/servers/serverbrowser_english.txt")
             self.assertEqual(browser, archive.read(pack.CUSTOM + "/servers/serverbrowser_english.txt"))
@@ -23,11 +23,22 @@ class TranslationPackage(unittest.TestCase):
             self.assertIn("Камандзе", archive.read("hl2/resource/chat_english.txt").decode("utf-16"))
             self.assertIn("Усталяванне ўручную", archive.read("README.txt").decode("utf-8-sig"))
 
+    def test_startup(self):
+        import struct
+        with ZipFile(pack.ZIP) as archive:
+            self.assertEqual([n for n in archive.namelist() if not n.endswith(".txt")], [pack.STARTUP])
+            data = archive.read(pack.STARTUP)
+            self.assertEqual(struct.unpack_from("<4sIIIHH", data), (b"VTF\0", 7, 1, 64, 128, 64))
+            self.assertEqual(struct.unpack_from("<IB", data, 52), (12, 1))
+            self.assertEqual(len(data), 64 + 128 * 64 * 4)
+            self.assertIn(255, data[67::4])
+            self.assertIn(0, data[67::4])
+
     def test_unexpected_content(self):
         expected = pack.resources()
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "test.zip"
-            for extra in ("setup.exe", "../readme.txt", "unknown.txt"):
+            for extra in ("setup.exe", "../readme.txt", "unknown.txt", "unknown.vtf"):
                 with self.subTest(extra=extra):
                     shutil.copyfile(pack.ZIP, target)
                     with ZipFile(target, "a") as archive:

@@ -1,4 +1,4 @@
-"""Build the public translation archive exclusively from approved text resources."""
+"""Build the public translation archive exclusively from approved translation resources."""
 import argparse
 import hashlib
 import re
@@ -41,8 +41,18 @@ def dictionary(name):
     return text.replace("\n", "\r\n").encode("utf-16-le"), rows, header, end
 
 
+STARTUP = f"{CUSTOM}/materials/console/startup_loading.vtf"
+STARTUP_SHA256 = "9a565ebb490ed9723a3ed3dc1a43261c212b517e9f0993f025cf534f69a105dd"
+
+
 def resources():
-    files = {}
+    texture = ROOT / "assets/startup_loading.vtf"
+    if texture.is_symlink() or ROOT not in texture.resolve().parents:
+        raise ValueError(texture)
+    data = texture.read_bytes()
+    if hashlib.sha256(data).hexdigest() != STARTUP_SHA256:
+        raise ValueError("Unexpected startup texture")
+    files = {STARTUP: data}
     for name in ("cstrike", "gameui", "serverbrowser", "vgui", "platform"):
         data, rows, header, end = dictionary(name)
         filename = name + "_english.txt"
@@ -73,7 +83,7 @@ def verify(path, expected):
             raise ValueError("Unexpected archive entries or CRC failure")
         for entry in archive.infolist():
             name = entry.filename
-            if (not name.endswith(".txt") or entry.flag_bits & 1 or
+            if ((name != STARTUP and not name.endswith(".txt")) or entry.flag_bits & 1 or
                     entry.external_attr >> 16 != 0o100644 or archive.read(name) != expected[name]):
                 raise ValueError(name)
     return hashlib.sha256(path.read_bytes()).hexdigest() + "  " + ZIP.name + "\n"
@@ -95,7 +105,7 @@ def main(check):
         CHECKSUM.write_bytes(digest.encode("ascii"))
     if verify(ZIP, files) != CHECKSUM.read_text("ascii"):
         raise ValueError("Archive checksum mismatch")
-    print(f"Verified {len(files)} text files. No installers or executable entries.")
+    print(f"Verified {len(files)-1} text files and one startup texture. No installers or executable entries.")
 
 
 if __name__ == "__main__":
