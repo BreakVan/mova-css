@@ -6,7 +6,7 @@ Mova Source — неафіцыйны беларускі пераклад Counter
 
 ## Праграма для Windows x64
 
-[MovaSource.exe у пакеце MovaSource.zip](https://github.com/BreakVan/mova-css/blob/main/dist/MovaSource.zip) · [SHA‑256](dist/MovaSource.zip.sha256)
+**[Спампаваць MovaSource.zip для Windows x64 (EXE)](https://github.com/BreakVan/mova-css/raw/refs/heads/main/dist/MovaSource.zip)** · [SHA‑256](dist/MovaSource.zip.sha256)
 
 Праграма знаходзіць гульню ў бібліятэцы Steam, правярае стан перакладу і захоўвае копіі арыгінальных файлаў. Калі ў вас некалькі бібліятэк, патрэбную папку можна выбраць у раздзеле «Налады».
 
