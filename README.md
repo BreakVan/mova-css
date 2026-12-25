@@ -12,8 +12,6 @@ Mova Source — неафіцыйны беларускі пераклад Counter
 
 Мова інтэрфейсу праграмы па змаўчанні — беларуская. Можна таксама выбраць рускую або англійскую. Гэта не змяняе мову перакладу гульні.
 
-Распрацоўшчык — [BreakVan](https://github.com/BreakVan).
-
 ## Ручная версія без праграмы
 
 **[Спампаваць пераклад без EXE](https://github.com/BreakVan/mova-css/raw/refs/heads/main/dist/MovaSource-manual.zip)** · [SHA‑256](dist/MovaSource-manual.zip.sha256)
