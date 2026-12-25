@@ -143,7 +143,8 @@ static void inspectInstallation(void) {
         if(i>=MAPS){
             joinPath(folder,base,L"\\maps");
             joinPath(targetPaths[i],folder,mapNames[i-MAPS]);
-        } else if(i==TITLES)joinPath(targetPaths[i],base,L"\\scripts\\titles.txt");
+        } else if(i==STARTUP_TEXTURE)joinPath(targetPaths[i],base,L"\\materials\\console\\startup_loading.vtf");
+        else if(i==TITLES)joinPath(targetPaths[i],base,L"\\scripts\\titles.txt");
         else if(i>=3)joinPath(targetPaths[i],game,extraPaths[i-3]);
         else joinPath(targetPaths[i], i == SERVER_TEXT ? servers : resource, resources[i].filename);
         joinPath(backupPaths[i], targetPaths[i], L".cssby-original");
@@ -209,6 +210,8 @@ static int applyChanges(int undo) {
     joinPath(candidate,base,L"\\scripts");
     if (managedFiles || !ensureDirectory(custom) || !ensureDirectory(base)
         || !ensureDirectory(resource) || !ensureDirectory(servers) || !ensureDirectory(folder) || !ensureDirectory(candidate)) return 0;
+    if (!joinPath(folder,base,L"\\materials") || !ensureDirectory(folder)
+        || !joinPath(folder,base,L"\\materials\\console") || !ensureDirectory(folder)) return 0;
     for (int i = 0; i < FILE_COUNT; i++) {
         if(!payload[i])continue;
         if ((!sharedFile(i) && exists(targetPaths[i])) || !installFile(i)) {

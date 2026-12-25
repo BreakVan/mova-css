@@ -6,7 +6,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
-ZIP = ROOT / "dist/MovaSource.zip"
+ZIP = ROOT / "dist/MovaSource-manual.zip"
 CHECKSUM = ZIP.with_suffix(".zip.sha256")
 PREFIX = "MovaSource/"
 CUSTOM = PREFIX + "cstrike/custom/MovaSource"

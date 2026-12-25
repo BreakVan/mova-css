@@ -58,4 +58,4 @@ ld --no-insert-timestamp -mi386pep -e start --subsystem windows:6.0 --nxcompat \
     --dynamicbase -s -o MovaSource.exe setup.o icon.o kernel32.a user32.a \
     gdi32.a advapi32.a shell32.a ole32.a
 
-# Local developer build only. The public ZIP is created by pack_text.py.
+# Local developer build only. Use pack_text.py for manual files and pack_windows.py for verified Windows builds.

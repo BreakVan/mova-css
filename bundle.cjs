@@ -4,7 +4,7 @@ const maps = fs.readdirSync('maps').filter(x=>/^(cs|de)_\w+\.txt$/.test(x)).sort
 assert.equal(maps.length,18);
 const names = ['cstrike','gameui','serverbrowser','vgui','platform'];
 const files = names.map(n=>'resource/'+n+'_english.txt').concat(
-  ['resource/motd_default.txt','resource/motd_text_default.txt','resource/titles.txt'],
+  ['resource/motd_default.txt','resource/motd_text_default.txt','resource/titles.txt','assets/startup_loading.vtf'],
   maps.map(x=>'maps/'+x));
 const dict=new Map();
 let lines=['#pragma once'];

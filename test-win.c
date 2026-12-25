@@ -24,7 +24,7 @@ int main(int argc, char **argv) {
     }
     assert(!managedFiles && !hasConflict);
     assert(applyChanges(0));
-    assert(requiredFiles==31 && verifiedFiles==31);
+    assert(requiredFiles==32 && verifiedFiles==32);
     assert(!applyChanges(0));
     assert(hasKey(out[2],L"Серверы"));
     assert(hasKey(merged[0],L"Капіяваць"));
@@ -33,7 +33,7 @@ int main(int argc, char **argv) {
     assert(hasKey(merged[2],L"Інверсія мышы"));
     cachedGamePath[0]=0;
     inspectInstallation();
-    assert(!hasConflict && verifiedFiles==31);
+    assert(!hasConflict && verifiedFiles==32);
     puts("PASS install, restart, server browser, VGUI, chat, options and 3 languages");
     return 0;
 }

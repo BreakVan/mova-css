@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 exe = Path("MovaSource.exe").read_bytes()
+assert exe.count(Path('assets/startup_loading.vtf').read_bytes()) == 1
 assert exe.startswith(b"MZ")
 assert b"PE\0\0\x64\x86" in exe[:512]
 for name in ("gameui", "cstrike", "serverbrowser", "vgui", "platform"):

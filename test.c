@@ -148,7 +148,7 @@ int main() {
 
     joinPath(vpath, game, L"\\hl2\\test_dir.vpk");
     readVpk(vpath);
-    assert(serverHits == 3 && FILE_COUNT == 31 && matchCount == 3);
+    assert(serverHits == 3 && FILE_COUNT == 32 && matchCount == 3);
     assert(applyChanges(0) && verifiedFiles == requiredFiles);
     assert(applyChanges(1));
 
