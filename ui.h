@@ -3,7 +3,7 @@
 enum {
     CONTROL_BASE = 100, UI_TITLE = 1, UI_LANGUAGE_LABEL = 2, UI_LANGUAGE = 3, UI_FOLDER_LABEL = 4,
     UI_GAME_PATH = 5, UI_BROWSE = 6, UI_STATUS = 8, UI_HINT = 9, UI_VERIFY = 10,
-    UI_NOTICE = 11, UI_INSTALL = 12, UI_REMOVE = 13, UI_SUBTITLE = 15, UI_DIVIDER = 16,
+    UI_NOTICE = 11, UI_INSTALL = 12, UI_REMOVE = 13, UI_DEVELOPER = 14, UI_SUBTITLE = 15, UI_DIVIDER = 16,
     UI_LOGO = 18, UI_MAIN, UI_SETTINGS, UI_ABOUT, UI_CLOSE, UI_ORNAMENT, UI_LINE,
     UI_DETECT, UI_PREFS, UI_INFO, UI_CONTENT, UI_HELP, UI_LINK, UI_MARK
 };
@@ -47,7 +47,7 @@ static void showPage(int selected) {
             visible=page==UI_MAIN; break;
         case UI_NOTICE: case UI_DETECT: case UI_PREFS:
             visible=page==UI_SETTINGS; break;
-        case UI_INFO: case UI_CONTENT: case UI_HELP: case UI_LINK: case UI_MARK:
+        case UI_DEVELOPER: case UI_INFO: case UI_CONTENT: case UI_HELP: case UI_LINK: case UI_MARK:
             visible=page==UI_ABOUT; break;
         }
         ShowWindow(controls[i],visible?5:0);
@@ -74,6 +74,7 @@ static void refreshWindow(void) {
     setLabel(UI_INFO,tr(MSG_INFO));
     setLabel(UI_CONTENT,tr(MSG_CONTENT));
     setLabel(UI_HELP,tr(MSG_HELP));
+    setLabel(UI_DEVELOPER,tr(MSG_DEVELOPER));
     setLabel(UI_LANGUAGE_LABEL, tr(MSG_LANGUAGE));
     setLabel(UI_FOLDER_LABEL, tr(MSG_FOLDER));
     wchar_t shown[PATH_CAPACITY];
@@ -187,8 +188,9 @@ static INT_PTR initWindow(HANDLE h) {
     createControl(UI_MARK,L"STATIC",13,34,107,80,80,normal);
     createLabel(UI_INFO,134,115,580,40,bold);
     createLabel(UI_CONTENT,134,158,580,34,normal);
-    createLabel(UI_HELP,28,235,685,30,normal);
-    createControl(UI_LINK,L"EDIT",0x10880|0x800000,28,281,695,25,normal);
+    createButton(UI_DEVELOPER,28,230,340);
+    createLabel(UI_HELP,28,267,685,21,normal);
+    createControl(UI_LINK,L"EDIT",0x10880|0x800000,28,293,695,25,normal);
     setLabel(UI_LINK,L"https://github.com/BreakVan/mova-css");
     gameFound = findGame();
     refreshWindow();
@@ -238,6 +240,12 @@ static INT_PTR dialogProc(HANDLE h, DWORD m, INT_PTR wp, INT_PTR lp) {
     }
     if ((wp >> 16) != 0)
         return 0;
+    if(id==UI_DEVELOPER && page==UI_ABOUT && (wp >> 16)==0) {
+        const wchar_t *profile=L"https://github.com/BreakVan";
+        if ((INT_PTR)ShellExecuteW(h,L"open",profile,0,0,1)<=32)
+            MessageBoxW(h,profile,tr(MSG_DEVELOPER),0);
+        return 1;
+    }
     if(id==UI_CLOSE) {
         EndDialog(h,0);
         return 1;

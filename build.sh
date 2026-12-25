@@ -37,7 +37,7 @@ for dll in kernel32 user32 gdi32 advapi32 shell32 ole32; do
         ;;
     shell32)
         names="
-            SHBrowseForFolderW SHGetPathFromIDListW
+            ShellExecuteW SHBrowseForFolderW SHGetPathFromIDListW
         "
         ;;
     ole32)

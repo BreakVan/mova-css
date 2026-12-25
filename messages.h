@@ -31,7 +31,7 @@ enum Message {
     MSG_CONFIRM_REMOVE,
     MSG_CONFIRM_INSTALL,
     MSG_REMOVED,
-    MSG_MAIN, MSG_SETTINGS, MSG_ABOUT, MSG_DETECT, MSG_PREFS, MSG_INFO, MSG_CONTENT, MSG_HELP,
+    MSG_MAIN, MSG_SETTINGS, MSG_ABOUT, MSG_DETECT, MSG_PREFS, MSG_INFO, MSG_CONTENT, MSG_HELP, MSG_DEVELOPER,
     MSG_SUCCESS,
 };
 
@@ -180,6 +180,7 @@ static const wchar_t *const messages[][3] = {
     [MSG_PREFS] = {L"Выберите папку библиотеки Steam вручную или повторите автоматический поиск.", L"Выберыце папку бібліятэкі Steam уручную або паўтарыце аўтаматычны пошук.", L"Select your Steam library manually or search again."},
     [MSG_INFO] = {L"Неофициальный белорусский перевод для Counter-Strike: Source.", L"Неафіцыйны беларускі пераклад для Counter-Strike: Source.", L"Unofficial Belarusian translation for Counter-Strike: Source."},
     [MSG_CONTENT] = {L"Меню, настройки, браузер серверов, чат и описания 18 карт.", L"Меню, налады, браўзер сервераў, чат і апісанні 18 мап.", L"Menus, settings, server browser, chat and descriptions of 18 maps."},
+    [MSG_DEVELOPER] = {L"Разработчик — BreakVan (GitHub)", L"Распрацоўшчык — BreakVan (GitHub)", L"Developer — BreakVan (GitHub)"},
     [MSG_HELP] = {L"Язык программы не влияет на язык перевода игры.", L"Мова праграмы не ўплывае на мову перакладу гульні.", L"The app language does not change the game translation."},
     [MSG_SUCCESS] = {
         L"Файлы проверены. Перезапустите CS:S с языком English.",

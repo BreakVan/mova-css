@@ -23,6 +23,7 @@ extern int RegGetValueW(HANDLE, const wchar_t *, const wchar_t *, DWORD, DWORD *
 extern HANDLE CreateMutexW(HANDLE, int, const wchar_t *);
 extern DWORD GetLastError(void);
 extern int SHGetPathFromIDListW(HANDLE, wchar_t *);
+extern HANDLE ShellExecuteW(HANDLE, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, int);
 extern HANDLE SHBrowseForFolderW(HANDLE);
 extern void CoTaskMemFree(HANDLE);
 extern int OleInitialize(HANDLE);
