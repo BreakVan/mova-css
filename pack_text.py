@@ -8,7 +8,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parent
 ZIP = ROOT / "dist/MovaSource.zip"
 CHECKSUM = ZIP.with_suffix(".zip.sha256")
-CUSTOM = "cstrike/custom/MovaSource"
+PREFIX = "MovaSource/"
+CUSTOM = PREFIX + "cstrike/custom/MovaSource"
 MAPS = """cs_assault cs_compound cs_havana cs_italy cs_militia cs_office
 de_aztec de_cbble de_chateau de_dust de_dust2 de_inferno de_nuke de_piranesi
 de_port de_prodigy de_tides de_train""".split()
@@ -60,20 +61,20 @@ def resources():
             files[f"{CUSTOM}/resource/{filename}"] = data
         elif name == "serverbrowser":
             files[f"{CUSTOM}/servers/{filename}"] = data
-            files[f"platform/servers/{filename}"] = data
+            files[f"{PREFIX}platform/servers/{filename}"] = data
         else:
-            files[f"platform/resource/{filename}"] = data
+            files[f"{PREFIX}platform/resource/{filename}"] = data
         if name == "cstrike":
             keys = ("chat_filterbutton", "filter_joinleave", "filter_namechange",
                     "filter_publicchat", "filter_servermsg", "filter_teamchange",
                     "filter_achievement", "chat_say", "chat_say_team", "chat_say_party")
             chat = header + "".join(rows[key] + "\n" for key in keys) + end
-            files["hl2/resource/chat_english.txt"] = chat.replace("\n", "\r\n").encode("utf-16-le")
+            files[PREFIX + "hl2/resource/chat_english.txt"] = chat.replace("\n", "\r\n").encode("utf-16-le")
     for name in MAPS:
         files[f"{CUSTOM}/maps/{name}.txt"] = read_text(f"maps/{name}.txt").replace("\n", "\r\n").encode()
     files[f"{CUSTOM}/scripts/titles.txt"] = read_text("resource/titles.txt").replace("\n", "\r\n").encode()
     guide = read_text("README.md").split("\n", 2)[2]
-    files["README.txt"] = guide.replace("\n", "\r\n").encode("utf-8-sig")
+    files[PREFIX + "README.txt"] = guide.replace("\n", "\r\n").encode("utf-8-sig")
     return files
 
 

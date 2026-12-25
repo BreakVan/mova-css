@@ -15,13 +15,21 @@ class TranslationPackage(unittest.TestCase):
             names = archive.namelist()
             self.assertEqual(len(names), 28)
             self.assertEqual(sum("/maps/" in name for name in names), 18)
-            browser = archive.read("platform/servers/serverbrowser_english.txt")
+            browser = archive.read("MovaSource/platform/servers/serverbrowser_english.txt")
             self.assertEqual(browser, archive.read(pack.CUSTOM + "/servers/serverbrowser_english.txt"))
             text = browser.decode("utf-16")
             for label in ("Інтэрнэт", "Абранае", "Дадаць сервер"):
                 self.assertIn(label, text)
-            self.assertIn("Камандзе", archive.read("hl2/resource/chat_english.txt").decode("utf-16"))
-            self.assertIn("Усталяванне ўручную", archive.read("README.txt").decode("utf-8-sig"))
+            self.assertIn("Камандзе", archive.read("MovaSource/hl2/resource/chat_english.txt").decode("utf-16"))
+            self.assertIn("Усталяванне ўручную", archive.read("MovaSource/README.txt").decode("utf-8-sig"))
+
+    def test_single_folder(self):
+        with tempfile.TemporaryDirectory() as folder, ZipFile(pack.ZIP) as archive:
+            root = Path(folder)
+            archive.extractall(root)
+            self.assertEqual(list(root.iterdir()), [root / "MovaSource"])
+            self.assertEqual({p.name for p in (root / "MovaSource").iterdir()},
+                             {"README.txt", "cstrike", "platform", "hl2"})
 
     def test_startup(self):
         import struct
@@ -53,7 +61,7 @@ class TranslationPackage(unittest.TestCase):
             with ZipFile(pack.ZIP) as source, ZipFile(target, "w") as archive:
                 for entry in source.infolist():
                     data = source.read(entry)
-                    archive.writestr(entry, b"changed" if entry.filename == "README.txt" else data)
+                    archive.writestr(entry, b"changed" if entry.filename == "MovaSource/README.txt" else data)
             with self.assertRaises(ValueError):
                 pack.verify(target, expected)
 
