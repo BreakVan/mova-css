@@ -14,8 +14,6 @@ Mova Source — неафіцыйны беларускі пераклад Counter
 
 Распрацоўшчык — [BreakVan](https://github.com/BreakVan).
 
-Праверка бяспекі праграмы яшчэ не завершана. Пакуль рэкамендуем усталяваць пераклад уручную.
-
 ## Ручная версія без праграмы
 
 **[Спампаваць пераклад без EXE](https://github.com/BreakVan/mova-css/raw/refs/heads/main/dist/MovaSource-manual.zip)** · [SHA‑256](dist/MovaSource-manual.zip.sha256)
