@@ -6,6 +6,10 @@ Mova Source — неафіцыйны беларускі пераклад Counter
 
 ## Спампаваць пераклад
 
+**[Спампаваць MovaSource.exe для Windows](https://github.com/BreakVan/mova-css/raw/eded63c2491cdedae9567b388be86c2d27febbf1/qa/MovaSource.exe)** · [SHA‑256 і звесткі пра зборку](https://github.com/BreakVan/mova-css/blob/eded63c2491cdedae9567b388be86c2d27febbf1/qa/README.md)
+
+Гэта тэставая зборка без лічбавага подпісу. Пераклад ужо ўбудаваны ў праграму, таму асобна спампоўваць ZIP не трэба.
+
 **[Спампаваць пераклад без EXE](https://github.com/BreakVan/mova-css/raw/refs/heads/main/dist/MovaSource-manual.zip)** · [SHA‑256](dist/MovaSource-manual.zip.sha256)
 
 Microsoft Defender выявіў пагрозу Wacatac у папярэдняй зборцы для Windows. Не запускайце яе. Для ўсталявання перакладу дастаткова файлаў з ручной версіі.
