@@ -4,7 +4,7 @@
 
 extern int SetFilePointerEx(HANDLE, INT_PTR, INT_PTR *, DWORD);
 #define OUTPUT_CAPACITY 400000
-static wchar_t out[FILE_COUNT][OUTPUT_CAPACITY];
+static wchar_t out[3][OUTPUT_CAPACITY];
 static wchar_t source[1100000], matchedKeys[512][128];
 static wchar_t item[256], val[512];
 static const wchar_t *matchedValues[512];
@@ -271,6 +271,8 @@ static void scanGameResources(void) {
                 joinPath(temp, loc, sub ? L"\\servers\\" : L"\\resource\\");
                 joinPath(candidate, temp, folder);
                 joinPath(vpath, candidate, L".txt");
+                joinPath(temp,vpath,L".cssby-original");
+                if(isFile(temp))joinPath(vpath,temp,L"");
                 if (!isFile(vpath))
                     continue;
                 DWORD n = readFile(vpath, fileBuffer);
@@ -359,7 +361,7 @@ static void prepareTranslations(void) {
     joinPath(cachedGamePath, game, L"");
     serverKeyCount = textFilesRead = matchCount = archivesRead = serverHits = 0;
     scanGameResources();
-    for (int i = 0; i < FILE_COUNT; i++)
+    for (int i = 0; i < 3; i++)
         buildTranslation(i);
 }
 

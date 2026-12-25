@@ -17,10 +17,32 @@ static enum Ownership fileOwnership(int i) {
     return valid ? NEW_FILE : INVALID_MARKER;
 }
 
+// Гульня перазапісвае user.scr. Захоўваем новыя налады пры выдаленні перакладу.
+static int editedOptions(int restore) {
+    DWORD n=readFile(targetPaths[OPTIONS],fileBuffer);
+    if(n==READ_ERROR || n<16)return 0;
+    DWORD length=changeLabel(n,"\"#Mova_ClanTag\"","\"Clan Tag\"");
+    if(!length)return 0;
+    if(!restore)return 1;
+    const wchar_t *target=targetPaths[OPTIONS], *staging=stagingPaths[OPTIONS];
+    if(!MoveFileW(target,staging))return 0;
+    if(!writeFile(target,(const BYTE*)options,length)) {
+        MoveFileW(staging,target);
+        return 0;
+    }
+    if(!DeleteFileW(backupPaths[OPTIONS])){
+        if(DeleteFileW(target))MoveFileW(staging,target);
+        return 0;
+    }
+    return DeleteFileW(staging);
+}
+
 static int restoreFile(int i) {
     enum Ownership ownership = fileOwnership(i);
     if (ownership <= UNMANAGED)
         return 0;
+    if(i==OPTIONS && ownership==HAS_BACKUP && isFile(targetPaths[i]) && !matchesPayload(i,targetPaths[i]))
+        return editedOptions(1);
     if (exists(targetPaths[i])) {
         if (!matchesPayload(i, targetPaths[i]) || !MoveFileW(targetPaths[i], stagingPaths[i]))
             return 0;
@@ -74,7 +96,7 @@ static void scanCustomFolders(const wchar_t *where) {
         joinPath(path, where, L"\\");
         joinPath(candidate, path, fd.file);
         joinPath(path, candidate, L"\\resource");
-        for (int i = 0; i < FILE_COUNT; i++) {
+        for (int i = 0; i < 3; i++) {
             joinPath(temp, path, resources[i].filename);
             if (isFile(temp)) {
                 otherTranslations++;
@@ -87,7 +109,7 @@ static void scanCustomFolders(const wchar_t *where) {
 
 static void inspectResourceFolder(const wchar_t *sub) {
     joinPath(path, game, sub);
-    for (int i = 0; i < FILE_COUNT; i++) {
+    for (int i = 0; i < 3; i++) {
         joinPath(temp, path, resources[i].filename);
         joinPath(candidate, temp, L".cssby-original");
         joinPath(folder, temp, L".cssby-absent");
@@ -104,6 +126,7 @@ static void inspectInstallation(void) {
     report[0] = 0;
     if (!gameFound)
         return;
+    requiredFiles=0;
     prepareTranslations();
     joinPath(custom, game, L"\\cstrike\\custom");
     joinPath(base, custom, L"\\" TARGET);
@@ -117,20 +140,32 @@ static void inspectInstallation(void) {
     reportLine(L"");
     reportLine(tr(MSG_PACKAGE));
     for (int i = 0; i < FILE_COUNT; i++) {
-        joinPath(targetPaths[i], i == SERVER_TEXT ? servers : resource, resources[i].filename);
+        if(i>=MAPS){
+            joinPath(folder,base,L"\\maps");
+            joinPath(targetPaths[i],folder,mapNames[i-MAPS]);
+        } else if(i==TITLES)joinPath(targetPaths[i],base,L"\\scripts\\titles.txt");
+        else if(i>=3)joinPath(targetPaths[i],game,extraPaths[i-3]);
+        else joinPath(targetPaths[i], i == SERVER_TEXT ? servers : resource, resources[i].filename);
         joinPath(backupPaths[i], targetPaths[i], L".cssby-original");
         joinPath(stagingPaths[i], targetPaths[i], L".cssby-new");
         joinPath(absenceMarkers[i], targetPaths[i], L".cssby-absent");
+        if(i>=3)prepareExtra(i);
         enum Ownership ownership = fileOwnership(i);
+        if(!payload[i]) {
+            if(ownership!=UNMANAGED)hasConflict=1;
+            continue;
+        }
+        requiredFiles++;
         int ok = matchesPayload(i, targetPaths[i]);
+        if(i==OPTIONS && ownership==HAS_BACKUP && !ok && isFile(targetPaths[i]))ok=editedOptions(0);
         if (ownership > UNMANAGED)
             managedFiles++;
         if (ownership > UNMANAGED && ok)
             verifiedFiles++;
         if (ownership == INVALID_MARKER || exists(stagingPaths[i]) ||
-            (exists(targetPaths[i]) && (ownership == UNMANAGED || !ok)))
+            (exists(targetPaths[i]) && (ownership == UNMANAGED ? (!sharedFile(i) || !isFile(targetPaths[i])) : !ok)))
             hasConflict = 1;
-        appendReport(ok ? L"[OK] " : exists(targetPaths[i]) ? L"[!] " : L"[-] ");
+        appendReport(ok ? L"[✓] " : ownership==UNMANAGED && sharedFile(i) ? L"[+] " : exists(targetPaths[i]) ? L"[!] " : L"[-] ");
         reportLine(targetPaths[i]);
     }
     reportLine(L"");
@@ -147,13 +182,13 @@ static void inspectInstallation(void) {
     inspectResourceFolder(L"\\hl2\\resource");
     inspectResourceFolder(L"\\platform\\resource");
     reportLine(L"");
-    appendReport(L"VPK: ");
+    appendReport(tr(MSG_ARCHIVES)); appendReport(L": ");
     reportNumber(archivesRead);
-    appendReport(L"TXT: ");
+    appendReport(tr(MSG_TEXT)); appendReport(L": ");
     reportNumber(textFilesRead);
     appendReport(tr(MSG_MATCHED));
     reportNumber(matchCount);
-    appendReport(L"ServerBrowser: ");
+    appendReport(tr(MSG_BROWSER)); appendReport(L": ");
     reportNumber(serverHits);
 }
 
@@ -170,10 +205,13 @@ static int applyChanges(int undo) {
             if (fileOwnership(i) && !restoreFile(i)) return 0;
         return 1;
     }
+    joinPath(folder,base,L"\\maps");
+    joinPath(candidate,base,L"\\scripts");
     if (managedFiles || !ensureDirectory(custom) || !ensureDirectory(base)
-        || !ensureDirectory(resource) || !ensureDirectory(servers)) return 0;
+        || !ensureDirectory(resource) || !ensureDirectory(servers) || !ensureDirectory(folder) || !ensureDirectory(candidate)) return 0;
     for (int i = 0; i < FILE_COUNT; i++) {
-        if (exists(targetPaths[i]) || !installFile(i)) {
+        if(!payload[i])continue;
+        if ((!sharedFile(i) && exists(targetPaths[i])) || !installFile(i)) {
             /* Адкат у адваротным парадку, уключна з бягучым файлам. */
             for (int j = i; j >= 0; j--)
                 if (fileOwnership(j) > 0) restoreFile(j);
@@ -181,5 +219,5 @@ static int applyChanges(int undo) {
         }
     }
     inspectInstallation();
-    return verifiedFiles == FILE_COUNT;
+    return verifiedFiles == requiredFiles;
 }

@@ -1,7 +1,10 @@
 #pragma once
 
 // Парадак моў той жа, што і ў спісе выбару мовы.
+enum { LANG_RU, LANG_BE, LANG_EN };
+static int language = LANG_BE;
 enum Message {
+    MSG_CANCEL, MSG_CLOSE, MSG_YES, MSG_BROWSER, MSG_ARCHIVES, MSG_TEXT, MSG_RUNNING,
     MSG_BROWSE,
     MSG_ERROR,
     MSG_PACKAGE,
@@ -32,6 +35,13 @@ enum Message {
 };
 
 static const wchar_t *const messages[][3] = {
+    [MSG_CANCEL] = {L"Отмена", L"Скасаваць", L"Cancel"},
+    [MSG_CLOSE] = {L"Закрыть", L"Закрыць", L"Close"},
+    [MSG_YES] = {L"Подтвердить", L"Пацвердзіць", L"Confirm"},
+    [MSG_BROWSER] = {L"Браузер серверов", L"Браўзер сервераў", L"Server browser"},
+    [MSG_ARCHIVES] = {L"Архивов VPK", L"Архіваў VPK", L"VPK archives"},
+    [MSG_TEXT] = {L"Файлов TXT", L"Файлаў TXT", L"TXT files"},
+    [MSG_RUNNING] = {L"Mova Source уже запущена", L"Mova Source ужо запушчана", L"Mova Source is already running"},
     [MSG_BROWSE] = {
         L"Выберите библиотеку Steam с папкой steamapps",
         L"Выберыце бібліятэку Steam з папкай steamapps",
@@ -119,7 +129,7 @@ static const wchar_t *const messages[][3] = {
     },
     [MSG_ENGLISH] = {
         L"Язык игры в Steam должен быть English.",
-        L"Мова гульні ў Steam павінна быць English.",
+        L"У Steam выберыце англійскую мову гульні.",
         L"Set the game language to English in Steam.",
     },
     [MSG_VERIFY] = {
@@ -149,12 +159,12 @@ static const wchar_t *const messages[][3] = {
     },
     [MSG_CONFIRM_REMOVE] = {
         L"Удалить только перевод?\n\n",
-        L"Выдаліць толькі пераклад?\n\n",
+        L"Выдаліць пераклад і аднавіць арыгіналы?\n\n",
         L"Remove only the translation?\n\n",
     },
     [MSG_CONFIRM_INSTALL] = {
         L"Установить белорусский перевод?\n\n",
-        L"Усталяваць беларускі пераклад?\n\n",
+        L"Усталяваць беларускі пераклад? Праграма захавае копіі файлаў перад заменай.\n\n",
         L"Install the Belarusian translation?\n\n",
     },
     [MSG_REMOVED] = {
@@ -164,7 +174,7 @@ static const wchar_t *const messages[][3] = {
     },
     [MSG_SUCCESS] = {
         L"Файлы проверены. Перезапустите CS:S с языком English.",
-        L"Файлы правераны. Перазапусціце CS:S з мовай English.",
+        L"Файлы правераны. Запусціце гульню.",
         L"Files verified. Restart CS:S with English selected.",
     },
 };

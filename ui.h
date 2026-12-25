@@ -18,7 +18,7 @@ static const wchar_t *translationStatus(void) {
         return tr(MSG_NO_PATH);
     if (hasConflict)
         return tr(MSG_CONFLICT);
-    if (verifiedFiles == FILE_COUNT)
+    if (verifiedFiles == requiredFiles)
         return tr(MSG_INSTALLED);
     if (managedFiles)
         return tr(MSG_INCOMPLETE);
@@ -94,7 +94,7 @@ static void chooseLibrary(void) {
         gameFound = 1;
     else {
         joinPath(game, backupGame, L"");
-        MessageBoxW(win, PICK, APP, 48);
+        notice(win,PICK,0);
     }
 }
 
@@ -166,7 +166,8 @@ static INT_PTR dialogProc(HANDLE h, DWORD m, INT_PTR wp, INT_PTR lp) {
         return 0;
     int id = (wp & 65535) - CONTROL_BASE;
     if (id == UI_LANGUAGE && (wp >> 16) == 1) {
-        language = SendMessageW(controls[UI_LANGUAGE], 327, 0, 0);
+        int selected=(int)SendMessageW(controls[UI_LANGUAGE],327,0,0);
+        if(selected>=0 && selected<=LANG_EN) language=selected;
         refreshWindow();
         return 1;
     }
@@ -176,14 +177,13 @@ static INT_PTR dialogProc(HANDLE h, DWORD m, INT_PTR wp, INT_PTR lp) {
         chooseLibrary();
     else if (id == UI_VERIFY) {
         inspectInstallation();
-        MessageBoxW(h, report, APP, 64);
+        notice(h,report,0);
     } else if (id == UI_INSTALL || id == UI_REMOVE) {
         int undo = id == UI_REMOVE;
         if (dialog(undo ? tr(MSG_CONFIRM_REMOVE) : tr(MSG_CONFIRM_INSTALL), game,
-            L"\\cstrike\\custom\\" TARGET, 0x124) == 6) {
+            L"", 0x124) == 6) {
             int ok = applyChanges(undo);
-            MessageBoxW(h, !ok ? FAIL : undo ? tr(MSG_REMOVED) : tr(MSG_SUCCESS),
-                APP, ok ? 64 : 16);
+            notice(h, !ok ? FAIL : undo ? tr(MSG_REMOVED) : tr(MSG_SUCCESS),0);
         }
     } else {
         return 0;

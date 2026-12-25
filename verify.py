@@ -4,7 +4,7 @@ import re
 exe = Path("MovaSource.exe").read_bytes()
 assert exe.startswith(b"MZ")
 assert b"PE\0\0\x64\x86" in exe[:512]
-for name in ("gameui", "cstrike", "serverbrowser"):
+for name in ("gameui", "cstrike", "serverbrowser", "vgui", "platform"):
     raw = Path(f"resource/{name}_english.txt").read_bytes()
     assert raw.startswith(b"\xff\xfe") and exe.count(raw) == 1
     text = raw.decode("utf-16")
@@ -18,6 +18,8 @@ for name in ("gameui", "cstrike", "serverbrowser"):
         key = row[1].casefold()
         assert key not in keys, key
         keys.add(key)
+    if name in ("vgui","platform"):
+        continue
     assert {"vac_connectingtosecureserver","serverbrowser_favoritestab","serverbrowser_serverscountwithblacklist","serverbrowser_quicklistcheck","serverbrowser_addserver"} <= keys
     if name != "serverbrowser":
         assert {"gameui_gamemenu_findservers","gameui_crosshairltblue","gameui_downloading"} <= keys
@@ -32,3 +34,14 @@ for index in range(count):
     length, offset = unpack_from("<II", ico, 14 + index * 16)
     assert length and exe.count(ico[offset:offset+length]) == 1
 print(count, "icon frames verified in EXE")
+
+from zipfile import ZipFile
+maps = list(Path("maps").glob("*.txt"))
+assert len(maps)==18
+for path in maps + [Path("resource/titles.txt")]:
+    assert path.read_bytes() in exe, path
+with ZipFile("dist/MovaSource.zip") as archive:
+    assert archive.testzip() is None
+    for path in ["MovaSource.exe","README.md","assets/mova.svg"]:
+        assert archive.read("MovaSource/"+path)==Path(path).read_bytes()
+print("18 maps, menus and archive verified")

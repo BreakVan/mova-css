@@ -5,7 +5,7 @@ typedef unsigned int DWORD;
 typedef void *HANDLE;
 typedef unsigned char BYTE;
 extern int MessageBoxW(HANDLE, const wchar_t *, const wchar_t *, DWORD);
-extern void ExitProcess(DWORD) __attribute__((noreturn));
+extern void ExitProcess(DWORD);
 extern DWORD GetFileAttributesW(const wchar_t *);
 extern DWORD GetEnvironmentVariableW(const wchar_t *, wchar_t *, DWORD);
 extern int CreateDirectoryW(const wchar_t *, HANDLE);

@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -eu
-gcc -O2 -ffunction-sections -fdata-sections -fshort-wchar -Wl,--gc-sections,-z,noexecstack test.c payload.o -o test
+node bundle.cjs
+gcc -O2 -ffunction-sections -fdata-sections -fshort-wchar -Wl,--gc-sections,-z,noexecstack test.c -o test
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 testbin=$PWD/test
 cd "$tmp"
-mkdir -p Steam/steamapps 'D:/Library/steamapps/common/Counter-Strike Source/'{cstrike,hl2}
+mkdir -p Steam/steamapps 'D:/Library/steamapps/common/Counter-Strike Source/'{cstrike,hl2,platform/servers}
 touch 'D:/Library/steamapps/common/Counter-Strike Source/cstrike/gameinfo.txt'
 echo '"libraryfolders" { "0" { "path" "Steam" } "1" { "path" "D:\\Library" } }' > Steam/steamapps/libraryfolders.vdf
 echo '"AppState" { "appid" "240" "installdir" "Counter-Strike Source" }' > D:/Library/steamapps/appmanifest_240.acf

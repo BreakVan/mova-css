@@ -4,17 +4,12 @@
 #define BUFFER_CAPACITY 4194304
 #define READ_ERROR ((DWORD)-1)
 enum {
-    GAME_TEXT, MENU_TEXT, SERVER_TEXT, FILE_COUNT
+    GAME_TEXT, MENU_TEXT, SERVER_TEXT, PLATFORM_SERVER, VGUI, PLATFORM, HL_MENU, VALVE, CHAT,
+    MOTD, MOTD_TEXT, OPTIONS, TITLES, MAPS, FILE_COUNT=MAPS+18
 };
 
 #define APP L"Mova Source"
-extern const BYTE _binary_resource_cstrike_english_txt_start[];
-extern const BYTE _binary_resource_cstrike_english_txt_end[];
-extern const BYTE _binary_resource_gameui_english_txt_start[];
-extern const BYTE _binary_resource_gameui_english_txt_end[];
-extern const BYTE _binary_resource_serverbrowser_english_txt_start[];
-extern const BYTE _binary_resource_serverbrowser_english_txt_end[];
-
+#include "bundle.h"
 static HANDLE win;
 static wchar_t root[PATH_CAPACITY], path[PATH_CAPACITY], game[PATH_CAPACITY], lib[PATH_CAPACITY];
 static wchar_t msg[4096];
@@ -54,6 +49,8 @@ static int asciiEqual(const char *a, const char *b) {
     return *a == *b;
 }
 
+#include "messages.h"
+#include "notice.h"
 static int dialog(const wchar_t *a, const wchar_t *b, const wchar_t *c, DWORD flags) {
     wchar_t *d = msg;
     while (*a)
@@ -63,11 +60,11 @@ static int dialog(const wchar_t *a, const wchar_t *b, const wchar_t *c, DWORD fl
     while (*c)
         *d++ = *c++;
     *d = 0;
-    return MessageBoxW(win, msg, APP, flags);
+    return notice(win,msg,1);
 }
 
 static void stop(const wchar_t *t) {
-    MessageBoxW(0, t, APP, 16);
+    notice(0,t,0);
     ExitProcess(1);
 }
 
@@ -130,13 +127,10 @@ static HANDLE controls[32], normal, bold, big;
 static wchar_t servers[PATH_CAPACITY], base[PATH_CAPACITY], resource[PATH_CAPACITY];
 static wchar_t custom[PATH_CAPACITY];
 static wchar_t temp[PATH_CAPACITY], candidate[PATH_CAPACITY], backupGame[PATH_CAPACITY];
-static wchar_t report[4096];
-enum {
-    LANG_RU, LANG_BE, LANG_EN
-};
-static int language = LANG_BE;
+static wchar_t report[32768];
+
 static int gameFound, verifiedFiles, hasConflict, managedFiles, otherTranslations;
-#include "messages.h"
+
 #define PICK tr(MSG_BROWSE)
 #define FAIL tr(MSG_ERROR)
 #define TARGET L"MovaSource"
@@ -146,27 +140,27 @@ typedef struct {
     const BYTE *end;
 } TranslationResource;
 
-static const TranslationResource resources[FILE_COUNT] = {
+static const TranslationResource resources[3] = {
     [GAME_TEXT] = {
         L"\\cstrike_english.txt",
-        _binary_resource_cstrike_english_txt_start,
-        _binary_resource_cstrike_english_txt_end,
+        data0,
+        data0+sizeof(data0)-2,
     },
         [MENU_TEXT] = {
         L"\\gameui_english.txt",
-        _binary_resource_gameui_english_txt_start,
-        _binary_resource_gameui_english_txt_end,
+        data1,
+        data1+sizeof(data1)-2,
     },
         [SERVER_TEXT] = {
         L"\\serverbrowser_english.txt",
-        _binary_resource_serverbrowser_english_txt_start,
-        _binary_resource_serverbrowser_english_txt_end,
+        data2,
+        data2+sizeof(data2)-2,
     },
     };
 
 static void appendReport(const wchar_t *t) {
     int n = textLength(report);
-    if (n + textLength(t) < 4000) {
+    if (n + textLength(t) < 32760) {
         while (*t)
             report[n++] = *t++;
         report[n] = 0;
@@ -179,17 +173,18 @@ static void reportLine(const wchar_t *t) {
 }
 
 #include "discover.h"
+#include "extras.h"
 #include "install.h"
 #include "ui.h"
 
 void start(void) {
     HANDLE mutex = CreateMutexW(0, 0, L"Local\\CSS_BY_Setup_240");
     if (!mutex || GetLastError() == 183)
-        stop(L"Mova Source • Уже запущено / Ужо запушчана / Already running");
+        stop(tr(MSG_RUNNING));
     OleInitialize(0);
     instance = GetModuleHandleW(0);
     static DWORD dlg[8] = {0x80c80880, 0, 0, 0, 0, 0, 0, 0};
     if (DialogBoxIndirectParamW(instance, dlg, 0, dialogProc, 0) == -1)
-        stop(L"Mova Source • Ошибка окна / Памылка акна / Window error");
+        stop(tr(MSG_WINDOW_ERROR));
     ExitProcess(0);
 }

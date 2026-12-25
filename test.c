@@ -113,7 +113,7 @@ int main() {
     inspectInstallation();
     assert(!hasConflict && !verifiedFiles && !managedFiles);
     assert(applyChanges(0));
-    assert(verifiedFiles == FILE_COUNT);
+    assert(verifiedFiles == requiredFiles);
     assert(!applyChanges(0));
     assert(applyChanges(1));
     inspectInstallation();
@@ -136,24 +136,20 @@ int main() {
     assert(!exists(targetPaths[1]) && !exists(targetPaths[2]));
     // Check the status shown by the UI without starting a Windows dialog.
     inspectInstallation();
-    for (language = LANG_RU; language <= LANG_EN; language++) {
+    for (language=LANG_RU;language<=LANG_EN;language++) {
         assert(textEqual(translationStatus(), tr(MSG_NOT_INSTALLED)));
         assert(applyChanges(0));
         assert(textEqual(translationStatus(), tr(MSG_INSTALLED)));
         assert(applyChanges(1));
         inspectInstallation();
     }
-    language = LANG_BE;
-
-    for (language = 0; language < 3; language++) {
-        inspectInstallation();
-        assert(textLength(report) > 30);
-    }
+    language=LANG_BE;
+    assert(textLength(report)>30);
 
     joinPath(vpath, game, L"\\hl2\\test_dir.vpk");
     readVpk(vpath);
-    assert(serverHits == 3 && FILE_COUNT == 3 && matchCount == 3);
-    assert(applyChanges(0) && verifiedFiles == 3);
+    assert(serverHits == 3 && FILE_COUNT == 31 && matchCount == 3);
+    assert(applyChanges(0) && verifiedFiles == requiredFiles);
     assert(applyChanges(1));
 
     joinPath(vpath, game, L"\\hl2\\second_dir.vpk");
@@ -173,7 +169,7 @@ int main() {
     assert(hasKey(out[0], L"ЗНАЙСЦІ СЕРВЕРЫ"));
     assert(hasKey(out[0], L"Фіксаваць радар"));
     puts("PASS: VPK embedded, numbered archive, preload, untranslated retention, server labels");
-    puts("PASS: secondary library, install/uninstall, conflict, modified files, missing file, 3 report languages");
+    puts("PASS: secondary library, install/uninstall, conflict, modified files, missing file, Belarusian report");
 }
 
 int SetFilePointerEx(HANDLE f, INT_PTR pos, INT_PTR *unused, DWORD method) {

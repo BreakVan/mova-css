@@ -3,10 +3,9 @@ set -eu
 
 # Compile the program and embed the translations.
 python3 icon.py
+node bundle.cjs
 gcc -Wall -Os -fshort-wchar -mabi=ms -mno-red-zone -fpie -ffreestanding \
     -fno-stack-protector -fno-asynchronous-unwind-tables -fno-ident -c setup.c -o setup.o
-ld -r -b binary resource/cstrike_english.txt resource/gameui_english.txt \
-    resource/serverbrowser_english.txt -o payload.o
 
 # Generate import libraries for the Win32 calls used by the installer.
 for dll in kernel32 user32 gdi32 advapi32 shell32 ole32; do
@@ -56,7 +55,7 @@ for dll in kernel32 user32 gdi32 advapi32 shell32 ole32; do
 done
 
 ld --no-insert-timestamp -mi386pep -e start --subsystem windows:6.0 --nxcompat \
-    --dynamicbase -s -o MovaSource.exe setup.o payload.o icon.o kernel32.a user32.a \
+    --dynamicbase -s -o MovaSource.exe setup.o icon.o kernel32.a user32.a \
     gdi32.a advapi32.a shell32.a ole32.a
 
 # Always package the portable files under one directory.
