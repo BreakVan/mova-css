@@ -9,3 +9,10 @@
 .idea/
 *.bak
 *.cssby-*
+*.obj
+*.res
+*.pdb
+__pycache__/
+/bundle.h
+/mova.rc
+/qa/

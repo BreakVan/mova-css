@@ -23,6 +23,12 @@ class TranslationPackage(unittest.TestCase):
             self.assertIn("Камандзе", archive.read("MovaSource/hl2/resource/chat_english.txt").decode("utf-16"))
             self.assertIn("Усталяванне ўручную", archive.read("MovaSource/README.txt").decode("utf-8-sig"))
 
+    def test_manual_guide_excludes_app_download(self):
+        guide = pack.manual_guide().decode("utf-8-sig")
+        self.assertIn("MovaSource-manual.zip", guide)
+        self.assertNotIn("MovaSource.exe", guide)
+        self.assertNotIn("app-only", guide)
+
     def test_single_folder(self):
         with tempfile.TemporaryDirectory() as folder, ZipFile(pack.ZIP) as archive:
             root = Path(folder)

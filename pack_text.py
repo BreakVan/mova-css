@@ -46,6 +46,16 @@ STARTUP = f"{CUSTOM}/materials/console/startup_loading.vtf"
 STARTUP_SHA256 = "9a565ebb490ed9723a3ed3dc1a43261c212b517e9f0993f025cf534f69a105dd"
 
 
+def manual_guide():
+    """Exclude the app download block from the standalone manual archive."""
+    guide = read_text("README.md").split("\n", 2)[2]
+    intro, start, rest = guide.partition("<!-- app-only -->\n")
+    _, end, manual = rest.partition("<!-- /app-only -->\n")
+    if not start or not end or not manual.strip():
+        raise ValueError("Missing manual download section in README.md")
+    return (intro + manual).replace("\n", "\r\n").encode("utf-8-sig")
+
+
 def resources():
     texture = ROOT / "assets/startup_loading.vtf"
     if texture.is_symlink() or ROOT not in texture.resolve().parents:
@@ -73,8 +83,7 @@ def resources():
     for name in MAPS:
         files[f"{CUSTOM}/maps/{name}.txt"] = read_text(f"maps/{name}.txt").replace("\n", "\r\n").encode()
     files[f"{CUSTOM}/scripts/titles.txt"] = read_text("resource/titles.txt").replace("\n", "\r\n").encode()
-    guide = read_text("README.md").split("\n", 2)[2]
-    files[PREFIX + "README.txt"] = guide.replace("\n", "\r\n").encode("utf-8-sig")
+    files[PREFIX + "README.txt"] = manual_guide()
     return files
 
 
