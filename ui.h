@@ -15,8 +15,9 @@ enum {
     UI_INSTALL = 12,
     UI_REMOVE = 13,
     UI_DEVELOPER = 14,
-    UI_SUBTITLE = 15,
+    UI_SCRIPT_LABEL = 15,
     UI_DIVIDER = 16,
+    UI_SCRIPT = 17,
     UI_LOGO = 18,
     UI_MAIN,
     UI_SETTINGS,
@@ -65,6 +66,9 @@ static const wchar_t *installationHint(void) {
     if (missingDictionary) {
         return tr(MSG_DICT_ERROR);
     }
+    if (managedFiles) {
+        return tr(MSG_SWITCH);
+    }
     if (otherTranslations) {
         return tr(MSG_OTHER_PACK);
     }
@@ -79,6 +83,8 @@ static void showPage(int selected) {
         }
         int visible = 1;
         switch (i) {
+        case UI_SCRIPT:
+        case UI_SCRIPT_LABEL:
         case UI_LANGUAGE:
         case UI_LANGUAGE_LABEL:
         case UI_GAME_PATH:
@@ -132,6 +138,9 @@ static void renderWindow(void) {
     setLabel(UI_HELP, tr(MSG_HELP));
     setLabel(UI_DEVELOPER, tr(MSG_DEVELOPER));
     setLabel(UI_LANGUAGE_LABEL, tr(MSG_LANGUAGE));
+    setLabel(UI_SCRIPT_LABEL, tr(MSG_SCRIPT));
+    SendMessageW(controls[UI_SCRIPT], 334, gameScript, 0);
+    EnableWindow(controls[UI_SCRIPT], !managedFiles);
     setLabel(UI_FOLDER_LABEL, tr(MSG_FOLDER));
     wchar_t shown[PATH_CAPACITY];
     joinPath(shown, game, L"");
@@ -241,13 +250,19 @@ static INT_PTR initWindow(HANDLE h, int detect) {
     createControl(UI_SETTINGS, L"BUTTON", 0x1000b, 126, 49, 106, 32, normal);
     createControl(UI_ABOUT, L"BUTTON", 0x1000b, 232, 49, 146, 32, normal);
 
-    createLabel(UI_LANGUAGE_LABEL, 28, 110, 153, 23, normal);
-    createControl(UI_LANGUAGE, L"COMBOBOX", 0x10213, 187, 105, 260, 155, normal);
+    createLabel(UI_LANGUAGE_LABEL, 28, 110, 134, 23, normal);
+    createControl(UI_LANGUAGE, L"COMBOBOX", 0x10213, 164, 105, 210, 155, normal);
     SendMessageW(controls[UI_LANGUAGE], 323, 0, (INT_PTR)L"Русский");
     SendMessageW(controls[UI_LANGUAGE], 323, 0, (INT_PTR)L"Беларуская");
     SendMessageW(controls[UI_LANGUAGE], 323, 0, (INT_PTR)L"English");
-    SendMessageW(controls[UI_LANGUAGE], 334, LANG_BE, 0);
+    SendMessageW(controls[UI_LANGUAGE], 323, 0, (INT_PTR)L"Biełaruskaja łacinka");
+    SendMessageW(controls[UI_LANGUAGE], 334, language, 0);
     SendMessageW(controls[UI_LANGUAGE], 339, -1, 22);
+    createLabel(UI_SCRIPT_LABEL, 392, 110, 120, 23, normal);
+    createControl(UI_SCRIPT, L"COMBOBOX", 0x10213, 514, 105, 209, 120, normal);
+    SendMessageW(controls[UI_SCRIPT], 323, 0, (INT_PTR)L"Беларуская (кірыліца)");
+    SendMessageW(controls[UI_SCRIPT], 323, 0, (INT_PTR)L"Biełaruskaja łacinka");
+    SendMessageW(controls[UI_SCRIPT], 339, -1, 22);
     createLabel(UI_FOLDER_LABEL, 28, 163, 153, 24, normal);
     createControl(UI_GAME_PATH, L"EDIT", 0x10880 | 0x800000, 187, 159, 418, 26, normal);
     createButton(UI_BROWSE, 615, 156, 108);
@@ -275,7 +290,8 @@ static INT_PTR initWindow(HANDLE h, int detect) {
 }
 
 static INT_PTR dialogProc(HANDLE h, DWORD m, INT_PTR wp, INT_PTR lp) {
-    if (m == 44 && wp == CONTROL_BASE + UI_LANGUAGE) { // WM_MEASUREITEM
+    if (m == 44 &&
+        (wp == CONTROL_BASE + UI_LANGUAGE || wp == CONTROL_BASE + UI_SCRIPT)) { // WM_MEASUREITEM
         ((DWORD *)lp)[4] = 22;
         return 1;
     }
@@ -287,8 +303,8 @@ static INT_PTR dialogProc(HANDLE h, DWORD m, INT_PTR wp, INT_PTR lp) {
     }
     if (m == WM_CTLCOLORSTATIC || m == WM_CTLCOLOREDIT) {
         HANDLE dc = (HANDLE)wp, c = (HANDLE)lp;
-        int dark =
-            c == controls[UI_GAME_PATH] || c == controls[UI_LANGUAGE] || c == controls[UI_LINK];
+        int dark = c == controls[UI_GAME_PATH] || c == controls[UI_LANGUAGE] ||
+                   c == controls[UI_SCRIPT] || c == controls[UI_LINK];
         SetBkColor(dc, dark ? FIELD : PANEL);
         SetTextColor(dc, c == controls[UI_STATUS] && hasConflict ? 0x96bdff : INK);
         return (INT_PTR)(dark ? field : bg);
@@ -314,9 +330,20 @@ static INT_PTR dialogProc(HANDLE h, DWORD m, INT_PTR wp, INT_PTR lp) {
         return 0;
     }
     int id = (wp & 65535) - CONTROL_BASE;
+    if (id == UI_SCRIPT && (wp >> 16) == 1) {
+        int selected = (int)SendMessageW(controls[UI_SCRIPT], 327, 0, 0);
+        if (!managedFiles && selected >= 0 && selected < SCRIPT_COUNT &&
+            selected != (int)gameScript) {
+            gameScript = (enum GameScript)selected;
+            refreshWindow();
+        } else {
+            renderWindow();
+        }
+        return 1;
+    }
     if (id == UI_LANGUAGE && (wp >> 16) == 1) {
         int selected = (int)SendMessageW(controls[UI_LANGUAGE], 327, 0, 0);
-        if (selected >= 0 && selected <= LANG_EN) {
+        if (selected >= 0 && selected < LANG_COUNT) {
             language = selected;
         }
         renderWindow();

@@ -136,7 +136,7 @@ int main() {
     assert(!exists(targetPaths[1]) && !exists(targetPaths[2]));
     // Check the status shown by the UI without starting a Windows dialog.
     inspectInstallation();
-    for (language=LANG_RU;language<=LANG_EN;language++) {
+    for (language=LANG_RU;language<LANG_COUNT;language++) {
         assert(textEqual(translationStatus(), tr(MSG_NOT_INSTALLED)));
         assert(applyChanges(0));
         assert(textEqual(translationStatus(), tr(MSG_INSTALLED)));

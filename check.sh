@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -eu
+node test-lacinka.cjs
 node bundle.cjs
 gcc -O2 -ffunction-sections -fdata-sections -fshort-wchar -Wl,--gc-sections,-z,noexecstack test.c -o test
 tmp=$(mktemp -d)

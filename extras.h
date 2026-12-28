@@ -45,10 +45,18 @@ static const wchar_t *lookupToken(const wchar_t *name, const wchar_t *old) {
     // У старых версіях Source замест %s1 выкарыстоўваецца %name%.
     if (old[0] == '%' && old[1] == 'n') {
         if (textEqual(name, L"GameUI_FriendAddedToList") && sameFormat(old, L"%name%")) {
+            if (gameScript == LACINKA) {
+                return L"Vy dadali %name% u spis siabroŭ. Karystalnik zjavicca ŭ sietcy pasla "
+                       L"pacviardžennia zapytu.";
+            }
             return L"Вы дадалі %name% у спіс сяброў. Карыстальнік з’явіцца ў сетцы пасля "
                    L"пацвярджэння запыту.";
         }
         if (textEqual(name, L"GameUI_AddFriendFailed") && sameFormat(old, L"%name%")) {
+            if (gameScript == LACINKA) {
+                return L"Nie ŭdałosia dadać %name% u spis siabroŭ. Praviercie złučennie i słužbu "
+                       L"siabroŭ.";
+            }
             return L"Не ўдалося дадаць %name% у спіс сяброў. Праверце злучэнне і службу сяброў.";
         }
     }
@@ -62,7 +70,8 @@ static const wchar_t *lookupToken(const wchar_t *name, const wchar_t *old) {
         }
         int cmp = asciiLower(*a) - asciiLower(*b);
         if (!cmp) {
-            return sameFormat(old, tokens[mid][1]) ? tokens[mid][1] : 0;
+            const wchar_t *translated = tokens[mid][1 + gameScript];
+            return sameFormat(old, translated) ? translated : 0;
         }
         if (cmp < 0) {
             hi = mid;
@@ -165,8 +174,8 @@ static void prepareExtra(int i) {
     payloadSize[i] = 0;
     if (i >= TITLES) {
         int index = 7 + i - TITLES;
-        payload[i] = packed[index];
-        payloadSize[i] = sizes[index];
+        payload[i] = gameScript == LACINKA ? latinPacked[index] : packed[index];
+        payloadSize[i] = gameScript == LACINKA ? latinSizes[index] : sizes[index];
         return;
     }
     if (i == PLATFORM_SERVER) {

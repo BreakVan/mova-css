@@ -102,7 +102,7 @@ static void matchTranslation(const wchar_t *token, const wchar_t *english, int s
         }
         if (matchCount < 512) {
             *appendText(matchedKeys[matchCount], token) = 0;
-            matchedValues[matchCount++] = words[i][1];
+            matchedValues[matchCount++] = words[i][1 + gameScript];
         }
         return;
     }
@@ -241,8 +241,9 @@ static const wchar_t *serverTranslation(int index) {
 }
 
 static void buildTranslation(int index) {
-    const BYTE *sourceStart = resources[index].start;
-    const BYTE *sourceEnd = resources[index].end;
+    const BYTE *sourceStart = gameScript == LACINKA ? latinPacked[index] : resources[index].start;
+    const BYTE *sourceEnd =
+        gameScript == LACINKA ? sourceStart + latinSizes[index] : resources[index].end;
     wchar_t *buffer = out[index];
     wchar_t *cursor = buffer;
     for (const BYTE *p = sourceStart; p + 1 < sourceEnd; p += 2) {
@@ -284,9 +285,11 @@ static void buildTranslation(int index) {
 }
 
 static void prepareTranslations(void) {
-    if (!game[0] || textEqual(cachedGamePath, game)) {
+    static enum GameScript cachedScript = CYRILLIC;
+    if (!game[0] || (cachedScript == gameScript && textEqual(cachedGamePath, game))) {
         return;
     }
+    cachedScript = gameScript;
     joinPath(cachedGamePath, game, L"");
     serverKeyCount = textFilesRead = matchCount = archivesRead = serverHits = 0;
     scanGameResources();

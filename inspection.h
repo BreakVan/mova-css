@@ -98,6 +98,31 @@ static void buildTargetPaths(int i) {
     joinPath(absenceMarkers[i], targetPaths[i], L".cssby-absent");
 }
 
+// Вызначаем алфавіт паводле ўсталяваных файлаў. Дадатковыя налады на дыску не патрэбныя.
+static void detectGameScript(void) {
+    for (int i = TITLES; i <= STARTUP_TEXTURE; ++i) {
+        buildTargetPaths(i);
+        if (fileOwnership(i) <= UNMANAGED || !isFile(targetPaths[i])) {
+            continue;
+        }
+        int index = 7 + i - TITLES;
+        DWORD bytes = readFile(targetPaths[i], fileBuffer);
+        if (bytes == READ_ERROR) {
+            continue;
+        }
+        int latin = bytes == latinSizes[index];
+        int cyrillic = bytes == sizes[index];
+        for (DWORD k = 0; k < bytes && (latin || cyrillic); ++k) {
+            latin = latin && (BYTE)fileBuffer[k] == latinPacked[index][k];
+            cyrillic = cyrillic && (BYTE)fileBuffer[k] == packed[index][k];
+        }
+        if (latin != cyrillic) {
+            gameScript = latin ? LACINKA : CYRILLIC;
+            return;
+        }
+    }
+}
+
 static void inspectTarget(int i) {
     buildTargetPaths(i);
     enum Ownership ownership = fileOwnership(i);
@@ -198,7 +223,6 @@ static void inspectInstallation(void) {
         reportLine(tr(MSG_PATH_ERROR));
         return;
     }
-    prepareTranslations();
     joinPath(custom, game, L"\\cstrike\\custom");
     joinPath(base, custom, L"\\" TARGET);
     joinPath(resource, base, L"\\resource");
@@ -210,6 +234,8 @@ static void inspectInstallation(void) {
     if (exists(servers) && !isDirectory(servers)) {
         hasConflict = 1;
     }
+    detectGameScript();
+    prepareTranslations();
     reportLine(game);
     reportLine(L"");
     reportLine(tr(MSG_PACKAGE));

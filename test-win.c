@@ -41,7 +41,7 @@ static void checkUI(void) {
     assert(IsWindowEnabled(controls[UI_INSTALL]));
     assert(!IsWindowEnabled(controls[UI_REMOVE]));
     assert(!(GetWindowLongW(controls[UI_DEVELOPER], -16) & 0x10000000));
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < LANG_COUNT; i++) {
         showPage(UI_MAIN);
         SendMessageW(controls[UI_LANGUAGE], 334, i, 0);
         dialogProc(h, WM_COMMAND, 65536 + CONTROL_BASE + UI_LANGUAGE, 0);
@@ -52,8 +52,37 @@ static void checkUI(void) {
         assert(GetWindowTextW(controls[UI_DEVELOPER], label, 128) > 0);
         assert(textEqual(label, tr(MSG_DEVELOPER)));
     }
-    language = LANG_BE;
+
+    assert(SendMessageW(controls[UI_LANGUAGE], 326, 0, 0) == LANG_COUNT);
+    assert(SendMessageW(controls[UI_SCRIPT], 326, 0, 0) == SCRIPT_COUNT);
+    assert(language == LANG_LATIN && gameScript == CYRILLIC);
+    assert(textEqual(tr(MSG_SETTINGS), L"Nałady"));
     showPage(UI_MAIN);
+    SendMessageW(controls[UI_SCRIPT], 334, LACINKA, 0);
+    dialogProc(h, WM_COMMAND, 65536 + CONTROL_BASE + UI_SCRIPT, 0);
+    assert(language == LANG_LATIN && gameScript == LACINKA);
+    SendMessageW(controls[UI_LANGUAGE], 334, LANG_BE, 0);
+    dialogProc(h, WM_COMMAND, 65536 + CONTROL_BASE + UI_LANGUAGE, 0);
+    assert(language == LANG_BE && gameScript == LACINKA);
+    assert(hasKey(out[SERVER_TEXT], L"Sierviery"));
+    assert(hasKey(out[MENU_TEXT], L"NAŁADY"));
+    assert(hasKey(merged[0], L"Kapijavać"));
+    assert(hasKey(merged[4], L"Filtry"));
+    assert(applyChanges(0));
+    refreshWindow();
+    assert(!IsWindowEnabled(controls[UI_SCRIPT]));
+    gameScript = CYRILLIC;
+    cachedGamePath[0] = 0;
+    inspectInstallation();
+    assert(gameScript == LACINKA && verifiedFiles == 27 && !hasConflict);
+    assert(applyChanges(1));
+    refreshWindow();
+    assert(IsWindowEnabled(controls[UI_SCRIPT]));
+    SendMessageW(controls[UI_SCRIPT], 334, CYRILLIC, 0);
+    dialogProc(h, WM_COMMAND, 65536 + CONTROL_BASE + UI_SCRIPT, 0);
+    assert(gameScript == CYRILLIC && hasKey(out[SERVER_TEXT], L"Серверы"));
+    puts("PASS Latin install, detection after restart, restore and script switching");
+
     // A read lock must disable installation instead of silently skipping a dictionary.
     HANDLE held = CreateFileW(targetPaths[CHAT], 0x80000000, 0, 0, 3, 128, 0);
     assert(held != (HANDLE)-1);
@@ -67,7 +96,7 @@ static void checkUI(void) {
     refreshWindow();
     assert(!missingDictionary && IsWindowEnabled(controls[UI_INSTALL]));
     assert(DestroyWindow(h));
-    puts("PASS native controls, developer link, 3 languages and locked dictionary");
+    puts("PASS native controls, developer link, 4 languages and locked dictionary");
 }
 
 // test-win.exe bench: read-only inspection of the same disposable fixture.
@@ -98,7 +127,7 @@ int main(int argc, char **argv) {
     assert(isFile(L"qa\\cstrike\\gameinfo.txt"));
     inspectInstallation();
     printf("required=%d verified=%d conflict=%d\n", requiredFiles, verifiedFiles, hasConflict);
-    for (language = 0; language < 3; language++) {
+    for (language = 0; language < LANG_COUNT; language++) {
         for (int i = 0; i <= MSG_SUCCESS; i++) {
             assert(tr(i) && *tr(i));
         }
@@ -160,6 +189,6 @@ int main(int argc, char **argv) {
     cachedGamePath[0] = 0;
     inspectInstallation();
     assert(!hasConflict && verifiedFiles == 27);
-    puts("PASS install, restart, server browser, VGUI, chat, rollback and 3 languages");
+    puts("PASS install, restart, server browser, VGUI, chat, rollback and 4 languages");
     return 0;
 }

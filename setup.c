@@ -24,6 +24,9 @@ enum {
 
 #define APP L"Mova Source"
 #include "bundle.h"
+
+enum GameScript { CYRILLIC, LACINKA, SCRIPT_COUNT };
+static enum GameScript gameScript = CYRILLIC;
 static HANDLE win;
 static wchar_t root[PATH_CAPACITY], path[PATH_CAPACITY], game[PATH_CAPACITY], lib[PATH_CAPACITY];
 static wchar_t msg[4096];
