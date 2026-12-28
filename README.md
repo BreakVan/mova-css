@@ -7,7 +7,7 @@ Mova Source — неафіцыйны беларускі пераклад Counter
 ## Спампаваць пераклад
 
 <!-- app-only -->
-**[Спампаваць MovaSource.exe для Windows](https://github.com/BreakVan/mova-css/raw/3a10b3dca7a3448be212a2915f688fbe2455b2a7/qa/MovaSource.exe)** · [SHA‑256 і звесткі пра зборку](https://github.com/BreakVan/mova-css/blob/3a10b3dca7a3448be212a2915f688fbe2455b2a7/qa/README.md)
+**[Спампаваць MovaSource.exe для Windows](https://github.com/BreakVan/mova-css/raw/3ff53e7d060287437ac739baf4894915e2b07b01/qa/MovaSource.exe)** · [SHA‑256 і звесткі пра зборку](https://github.com/BreakVan/mova-css/blob/3ff53e7d060287437ac739baf4894915e2b07b01/qa/README.md)
 
 Гэта тэставая зборка без лічбавага подпісу. Пераклад ужо ўбудаваны ў праграму, таму асобна спампоўваць ZIP не трэба.
 
